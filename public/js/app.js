@@ -45,7 +45,7 @@ let BUSINESS = {
   mapsUrl: 'https://maps.app.goo.gl/N9xDnGzuN3n8PbCD6?g_st=awb',
   hours: 'Mon–Sat · 10:00 am – 8:00 pm',
   shippingRate: 250,
-  footerAboutText: 'RollsPoint supplies genuine BPA-free thermal rolls, labels and POS hardware to counters across Pakistan — dispatched within 24 hours, delivered on cash-on-delivery.',
+  footerAboutText: 'RollsPoint supplies genuine BPA-free thermal rolls, mini printers, labels and POS hardware across Pakistan — dispatched within 24 hours, delivered on cash-on-delivery.',
   dealKicker: 'Special Mega Offer · 2026',
   dealTitle: 'Hot Selling Gadgets & Essentials',
   dealSubtitle: 'Shop our top trending Mini Thermal Printers, USB Rechargeable Fans & Party Straws at discounted prices with Cash on Delivery nationwide!',
@@ -1449,7 +1449,7 @@ const UI = {
   },
 
   updateTitle(path, params) {
-    const base = BUSINESS.name + ' — Thermal Rolls, Labels & POS Supplies';
+    const base = 'RollsPoint- Mini Printers, Thermal Rolls and Much more ONLY FOR YOU';
     let t = base;
     if (path.startsWith('/category') && params.category) t = `${params.category} · ${base}`;
     else if (path.startsWith('/search')) t = 'Search · ' + base;

@@ -64,7 +64,7 @@ const settingSchema = new mongoose.Schema({
   },
   footerAboutText: {
     type: String,
-    default: 'RollsPoint supplies genuine BPA-free thermal rolls, labels and POS hardware to counters across Pakistan — dispatched within 24 hours, delivered on cash-on-delivery.'
+    default: 'RollsPoint supplies genuine BPA-free thermal rolls, mini printers, labels and POS hardware across Pakistan — dispatched within 24 hours, delivered on cash-on-delivery.'
   },
   heroKicker: {
     type: String,
