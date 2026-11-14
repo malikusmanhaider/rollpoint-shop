@@ -13,7 +13,7 @@ let BUSINESS = {
   originalLogo: 'https://res.cloudinary.com/zadbyf6g/image/upload/v1790260393/rollpoint/brand/rollpoint-official-logo.webp',
   heroKicker: '// Counter supplies · Pakistan',
   heroTitle: 'Thermal rolls, labels & POS gear — delivered to your counter.',
-  heroSubtitle: 'Genuine BPA-free thermal paper, shipping labels and point-of-sale hardware for shops that never stop. Flat Rs. 250 delivery, cash on delivery, nationwide.',
+  heroSubtitle: 'Genuine BPA-free thermal paper, shipping labels and point-of-sale hardware for shops that never stop. Flat Rs. 330 delivery, cash on delivery, nationwide.',
   heroStats: '1,200+ shops supplied · 48h major-city delivery · 4.8 average rating',
   heroChip: '−19% on rolls',
   heroBtn1Text: 'Shop all products',
@@ -30,7 +30,7 @@ let BUSINESS = {
   heroBanners: [],
   heroInterval: 3,
   heroProductSlug: 'thermal-roll-80x80',
-  usp1Title: 'Flat Rs. 250 delivery',
+  usp1Title: 'Flat Rs. 330 delivery',
   usp1Sub: 'Anywhere in Pakistan',
   usp2Title: 'Cash on delivery',
   usp2Sub: 'Pay when it arrives',
@@ -44,7 +44,7 @@ let BUSINESS = {
   address: 'Rehmat Plaza, Pakistan Town Phase 2 Rd, near Allah Wali Masjid, Phase 2 Islamabad, 45720, Pakistan',
   mapsUrl: 'https://maps.app.goo.gl/N9xDnGzuN3n8PbCD6?g_st=awb',
   hours: 'Mon–Sat · 10:00 am – 8:00 pm',
-  shippingRate: 250,
+  shippingRate: 330,
   footerAboutText: 'RollsPoint supplies genuine BPA-free thermal rolls, mini printers, labels and POS hardware across Pakistan — dispatched within 24 hours, delivered on cash-on-delivery.',
   dealKicker: 'Special Mega Offer · 2026',
   dealTitle: 'Hot Selling Gadgets & Essentials',
@@ -78,9 +78,9 @@ function refreshIcons(scope = document) {
   try { lucide.createIcons(); } catch (e) {}
 }
 
-// Order Math (Fixed Rs. 250 shipping)
+// Order Math (Fixed Rs. 330 shipping)
 const OrderMath = {
-  get FLAT_SHIPPING() { return BUSINESS.shippingRate || 250; },
+  get FLAT_SHIPPING() { return BUSINESS.shippingRate || 330; },
   subtotal(price, qty) { return Number(price) * Number(qty); },
   shipping() { return this.FLAT_SHIPPING; },
   total(price, qty) { return this.subtotal(price, qty) + this.shipping(); },
@@ -522,7 +522,7 @@ const Pages = {
       <section class="steps">
         <div class="container steps-in">
           <div class="step reveal"><span class="step-num">01</span><div><b>Pick your product</b><p>Choose from rolls, labels and POS gear — no account needed.</p></div></div>
-          <div class="step reveal"><span class="step-num">02</span><div><b>Fill the order form</b><p>Name, number, address. Total calculates live, shipping always Rs. 250.</p></div></div>
+          <div class="step reveal"><span class="step-num">02</span><div><b>Fill the order form</b><p>Name, number, address. Total calculates live, shipping always Rs. 330.</p></div></div>
           <div class="step reveal"><span class="step-num">03</span><div><b>WhatsApp Instant Confirm</b><p>Order saves directly in database and WhatsApp opens with details.</p></div></div>
         </div>
       </section>`;
@@ -910,7 +910,7 @@ const Pages = {
                 <button class="btn btn-accent btn-lg btn-block" type="submit" data-role="confirm-btn">
                   <i data-lucide="check"></i> Confirm Cash on Delivery
                 </button>
-                <p class="confirm-note">Cash on delivery · Flat Rs. 250 shipping · Instant WhatsApp confirmation</p>
+                <p class="confirm-note">Cash on delivery · Flat Rs. 330 shipping · Instant WhatsApp confirmation</p>
                 <div style="text-align:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-2)">
                   <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Skip typing address? Order directly on WhatsApp:</p>
                   <a class="btn btn-whatsapp btn-sm btn-block" href="https://wa.me/${BUSINESS.whatsappIntl}?text=${encodeURIComponent(`Hi RollsPoint! I want to order ${p.name}${selectedVariation ? ` (${selectedVariation.name})` : ''} (Qty: ${qty}, Total: ${formatPrice(total)} COD). Please confirm my order.`)}" target="_blank">
@@ -997,7 +997,7 @@ const Pages = {
               </details>
               <details>
                 <summary>Is cash on delivery available? <i data-lucide="plus"></i></summary>
-                <p>Yes — COD is available nationwide. Shipping is a flat Rs. 250 per order, no matter how many rolls you order.</p>
+                <p>Yes — COD is available nationwide. Shipping is a flat Rs. 330 per order, no matter how many rolls you order.</p>
               </details>
               <details>
                 <summary>Do you supply in bulk? <i data-lucide="plus"></i></summary>

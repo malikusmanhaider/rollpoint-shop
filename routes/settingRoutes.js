@@ -22,7 +22,7 @@ router.get('/', async (req, res) => {
           contactAddress: process.env.STORE_ADDRESS || 'Rehmat Plaza, Pakistan Town Phase 2 Rd, near Allah Wali Masjid, Phase 2 Islamabad, 45720, Pakistan',
           googleMapsUrl: process.env.GOOGLE_MAPS_URL || 'https://maps.app.goo.gl/N9xDnGzuN3n8PbCD6?g_st=awb',
           contactHours: process.env.STORE_HOURS || 'Mon–Sat · 10:00 am – 8:00 pm',
-          shippingRate: parseInt(process.env.FLAT_SHIPPING_RATE || '250', 10)
+          shippingRate: parseInt(process.env.FLAT_SHIPPING_RATE || '330', 10)
         });
       }
       return res.json({ ok: true, settings });

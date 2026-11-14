@@ -13,7 +13,7 @@ A production-ready full-stack e-commerce system with dynamic product catalog, th
 - **Direct Checkout & Order Flow**:
   - No bloated cart; streamlined `Product → Order Now → Order Form` flow.
   - Required fields: Name, Phone (WhatsApp), Email (optional), Full Address, City.
-  - **Fixed Shipping**: Flat `Rs. 250` nationwide shipping automatically computed.
+  - **Fixed Shipping**: Flat `Rs. 330` nationwide shipping automatically computed.
   - **Unique Order IDs**: Auto-generated format: `ORD-YYYYMMDD-XXXX` (e.g. `ORD-20260917-0001`).
 - **Automated WhatsApp Ordering**:
   - Automatically opens WhatsApp with a pre-filled, URL-encoded order message targeting `03089134302`.

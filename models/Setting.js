@@ -60,7 +60,7 @@ const settingSchema = new mongoose.Schema({
   },
   shippingRate: {
     type: Number,
-    default: 250
+    default: 330
   },
   footerAboutText: {
     type: String,
@@ -76,7 +76,7 @@ const settingSchema = new mongoose.Schema({
   },
   heroSubtitle: {
     type: String,
-    default: 'Genuine BPA-free thermal paper, shipping labels and point-of-sale hardware for shops that never stop. Flat Rs. 250 delivery, cash on delivery, nationwide.'
+    default: 'Genuine BPA-free thermal paper, shipping labels and point-of-sale hardware for shops that never stop. Flat Rs. 330 delivery, cash on delivery, nationwide.'
   },
   heroStats: {
     type: String,
@@ -120,7 +120,7 @@ const settingSchema = new mongoose.Schema({
   },
   usp1Title: {
     type: String,
-    default: 'Flat Rs. 250 delivery'
+    default: 'Flat Rs. 330 delivery'
   },
   usp1Sub: {
     type: String,

@@ -80,7 +80,7 @@ router.post('/', async (req, res) => {
       if (!product) return res.status(404).json({ ok: false, error: 'Product not found.' });
 
       const settings = await Setting.findOne({ key: 'main_settings' }) || {};
-      const shipping = settings.shippingRate || 250;
+      const shipping = settings.shippingRate || 330;
       const whatsappIntl = process.env.WHATSAPP_INTL || settings.whatsappIntl || '923089134302';
 
       let effectivePrice = product.price;
@@ -167,7 +167,7 @@ router.post('/', async (req, res) => {
     const product = memoryStore.products.find(p => p.id === productId || p.slug === productId);
     if (!product) return res.status(404).json({ ok: false, error: 'Product not found.' });
 
-    const shipping = memoryStore.settings.shippingRate || 250;
+    const shipping = memoryStore.settings.shippingRate || 330;
     const whatsappIntl = process.env.WHATSAPP_INTL || memoryStore.settings.whatsappIntl || '923089134302';
     
     let effectivePrice = product.price;

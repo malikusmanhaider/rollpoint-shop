@@ -1919,7 +1919,7 @@ const AdminUI = {
             </div>
             <div class="field">
               <label for="st-shipping">Flat Nationwide Shipping Rate (Rs.)</label>
-              <input id="st-shipping" type="number" min="0" value="${s.shippingRate !== undefined ? s.shippingRate : 250}">
+              <input id="st-shipping" type="number" min="0" value="${s.shippingRate !== undefined ? s.shippingRate : 330}">
             </div>
 
             <div class="field full">
@@ -2048,7 +2048,7 @@ const AdminUI = {
                 </div>
                 <div class="field full">
                   <label for="st-hero-subtitle">Hero Subtitle / Description</label>
-                  <textarea id="st-hero-subtitle" rows="3">${esc(s.heroSubtitle || 'Genuine BPA-free thermal paper, shipping labels and point-of-sale hardware for shops that never stop. Flat Rs. 250 delivery, cash on delivery, nationwide.')}</textarea>
+                  <textarea id="st-hero-subtitle" rows="3">${esc(s.heroSubtitle || 'Genuine BPA-free thermal paper, shipping labels and point-of-sale hardware for shops that never stop. Flat Rs. 330 delivery, cash on delivery, nationwide.')}</textarea>
                 </div>
                 <div class="field full">
                   <label for="st-hero-stats">Trust Points Bar (Separate with ' · ')</label>
@@ -2078,7 +2078,7 @@ const AdminUI = {
                   <b style="font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em">Card 1 (Delivery)</b>
                   <div class="field" style="margin-top:8px">
                     <label style="font-size:11px">Title</label>
-                    <input id="st-usp1-title" type="text" value="${esc(s.usp1Title || 'Flat Rs. 250 delivery')}">
+                    <input id="st-usp1-title" type="text" value="${esc(s.usp1Title || 'Flat Rs. 330 delivery')}">
                   </div>
                   <div class="field" style="margin-top:6px">
                     <label style="font-size:11px">Subtitle</label>
@@ -2458,7 +2458,7 @@ const AdminUI = {
         whatsappNumber: document.getElementById('st-wa-local').value.trim(),
         whatsappIntl: document.getElementById('st-wa-intl').value.trim(),
         contactEmail: document.getElementById('st-email').value.trim(),
-        shippingRate: parseInt(document.getElementById('st-shipping').value, 10) || 250,
+        shippingRate: parseInt(document.getElementById('st-shipping').value, 10) || 330,
         contactAddress: document.getElementById('st-address').value.trim(),
         googleMapsUrl: document.getElementById('st-maps-url') ? document.getElementById('st-maps-url').value.trim() : '',
         contactHours: document.getElementById('st-hours').value.trim(),

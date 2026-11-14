@@ -42,7 +42,7 @@ const orderSchema = new mongoose.Schema({
   },
   shipping: {
     type: Number,
-    default: 250,
+    default: 330,
     required: true
   },
   grandTotal: {

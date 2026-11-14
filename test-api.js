@@ -122,8 +122,8 @@ async function runTests() {
 
     assert(orderRes.status === 201 && orderRes.data.orderId.startsWith('ORD-'), `Order created with unique Order ID: ${orderRes.data?.orderId}`);
     assert(orderRes.data.whatsappUrl && orderRes.data.whatsappUrl.includes('03089134302') || orderRes.data.whatsappUrl.includes('923089134302'), 'WhatsApp URL generated targeting 03089134302');
-    assert(orderRes.data.order.shipping === 250, 'Shipping calculated as fixed Rs. 250');
-    assert(orderRes.data.order.grandTotal === (prodsRes.data.products[0].price * 2) + 250, 'Grand total correctly computed as (Price x Qty) + 250');
+    assert(orderRes.data.order.shipping === 330, 'Shipping calculated as fixed Rs. 330');
+    assert(orderRes.data.order.grandTotal === (prodsRes.data.products[0].price * 2) + 330, 'Grand total correctly computed as (Price x Qty) + 330');
 
     // 9. Admin Order Status Update
     const createdOrderId = orderRes.data.orderId;
@@ -163,7 +163,7 @@ async function runTests() {
         tagline: 'Counter supplies, delivered.',
         whatsappNumber: '0308 9134302',
         whatsappIntl: '923089134302',
-        shippingRate: 250
+        shippingRate: 330
       }
     });
     assert(updateSettingsRes.status === 200 && updateSettingsRes.data.settings.websiteName === 'RollsPoint', 'Admin updated website settings');
