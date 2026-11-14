@@ -2,7 +2,9 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const { connectDB } = require('./config/db');
+const Product = require('./models/Product');
 
 // Route Handlers
 const authRoutes = require('./routes/authRoutes');
@@ -45,6 +47,54 @@ app.get('/api/health', (req, res) => {
     store: process.env.STORE_NAME || 'RollsPoint',
     version: '1.0.0'
   });
+});
+
+// Dynamic Open Graph preview for individual product sharing (e.g. WhatsApp, Facebook, Twitter)
+app.get(['/product/:slug', '/p/:slug'], async (req, res) => {
+  const { slug } = req.params;
+  const userAgent = req.get('user-agent') || '';
+  const isBot = /whatsapp|facebookexternalhit|facebot|twitterbot|linkedinbot|telegrambot|slackbot|discordbot|googlebot|bingbot|applebot/i.test(userAgent);
+
+  // If a real human browser opens the link, redirect to the client-side SPA hash route
+  if (!isBot) {
+    return res.redirect(`/#/product/${encodeURIComponent(slug)}`);
+  }
+
+  try {
+    const product = await Product.findOne({ $or: [{ slug }, { id: slug }] }).lean();
+    if (!product) {
+      return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    }
+
+    let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+
+    const title = `${product.name} — Rs. ${Number(product.price || 0).toLocaleString()} | RollsPoint`;
+    const desc = product.shortDescription || (product.description ? product.description.replace(/<[^>]*>/g, '').substring(0, 155) : '') || `Order ${product.name} for Rs. ${Number(product.price || 0).toLocaleString()} at RollsPoint. Cash on Delivery nationwide!`;
+    const image = (product.images && product.images.length > 0) ? product.images[0] : 'https://rollspoint.onrender.com/og-preview.jpg';
+    const prodUrl = `https://rollspoint.onrender.com/product/${encodeURIComponent(product.slug || slug)}`;
+
+    html = html
+      .replace(/<title>.*?<\/title>/i, `<title>${title}</title>`)
+      .replace(/<meta name="title" content=".*?"/i, `<meta name="title" content="${title}"`)
+      .replace(/<meta name="description" content=".*?"/i, `<meta name="description" content="${desc}"`)
+      .replace(/<meta property="og:title" content=".*?"/i, `<meta property="og:title" content="${title}"`)
+      .replace(/<meta property="og:description" content=".*?"/i, `<meta property="og:description" content="${desc}"`)
+      .replace(/<meta property="og:image" content=".*?"/i, `<meta property="og:image" content="${image}"`)
+      .replace(/<meta property="og:image:secure_url" content=".*?"/i, `<meta property="og:image:secure_url" content="${image}"`)
+      .replace(/<meta property="og:url" content=".*?"/i, `<meta property="og:url" content="${prodUrl}"`)
+      .replace(/<meta name="twitter:title" content=".*?"/i, `<meta name="twitter:title" content="${title}"`)
+      .replace(/<meta name="twitter:description" content=".*?"/i, `<meta name="twitter:description" content="${desc}"`)
+      .replace(/<meta name="twitter:image" content=".*?"/i, `<meta name="twitter:image" content="${image}"`)
+      .replace(/<meta itemprop="name" content=".*?"/i, `<meta itemprop="name" content="${title}"`)
+      .replace(/<meta itemprop="description" content=".*?"/i, `<meta itemprop="description" content="${desc}"`)
+      .replace(/<meta itemprop="image" content=".*?"/i, `<meta itemprop="image" content="${image}"`);
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.send(html);
+  } catch (err) {
+    console.error('Error rendering product OG preview:', err);
+    return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  }
 });
 
 // Root fallback to index.html for single-page app
