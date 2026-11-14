@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -44,7 +44,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
     timestamp: new Date().toISOString(),
-    store: process.env.STORE_NAME || 'RollsPoint',
+    store: process.env.STORE_NAME || 'Rolls Point',
     version: '1.0.0'
   });
 });
@@ -68,9 +68,9 @@ app.get(['/product/:slug', '/p/:slug'], async (req, res) => {
 
     let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
 
-    const title = `${product.name} — Rs. ${Number(product.price || 0).toLocaleString()} | RollsPoint`;
-    const desc = product.shortDescription || (product.description ? product.description.replace(/<[^>]*>/g, '').substring(0, 155) : '') || `Order ${product.name} for Rs. ${Number(product.price || 0).toLocaleString()} at RollsPoint. Cash on Delivery nationwide!`;
-    const image = (product.images && product.images.length > 0) ? product.images[0] : 'https://rollspoint.onrender.com/og-preview.jpg';
+    const title = `${product.name} — Rs. ${Number(product.price || 0).toLocaleString()} | Rolls Point`;
+    const desc = product.shortDescription || (product.description ? product.description.replace(/<[^>]*>/g, '').substring(0, 155) : '') || `Order ${product.name} for Rs. ${Number(product.price || 0).toLocaleString()} at Rolls Point. Cash on Delivery nationwide!`;
+    const image = (product.images && product.images.length > 0) ? product.images[0] : 'https://rollspoint.onrender.com/rolls-point-preview.jpg?v=3';
     const prodUrl = `https://rollspoint.onrender.com/product/${encodeURIComponent(product.slug || slug)}`;
 
     html = html
