@@ -6,6 +6,7 @@ const Review = require('../models/Review');
 const Category = require('../models/Category');
 const { requireAdmin } = require('../middleware/auth');
 const { memoryStore } = require('../utils/memoryStore');
+const cache = require('../utils/cache');
 
 function slugify(text) {
   return text
@@ -25,12 +26,21 @@ function slugify(text) {
 router.get('/categories', async (req, res) => {
   try {
     const includeAll = req.query.includeAll === 'true';
+    const cacheKey = `categories:${includeAll}`;
+    const cached = cache.get(cacheKey);
+    if (cached) {
+      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+      return res.json({ ok: true, categories: cached });
+    }
+
     let products = [];
     let dbCategories = [];
 
     if (mongoose.connection.readyState === 1) {
-      dbCategories = await Category.find().sort({ createdAt: 1 });
-      products = await Product.find(includeAll ? {} : { isPublished: true });
+      [dbCategories, products] = await Promise.all([
+        Category.find().sort({ createdAt: 1 }).lean(),
+        Product.find(includeAll ? {} : { isPublished: true }).select('category categoryName').lean()
+      ]);
     } else {
       await memoryStore.init();
       dbCategories = memoryStore.categories || [];
@@ -58,6 +68,8 @@ router.get('/categories', async (req, res) => {
     });
 
     const categories = Array.from(categoryMap.values());
+    cache.set(cacheKey, categories, 60000);
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
     return res.json({ ok: true, categories });
   } catch (err) {
     console.error('Get categories error:', err);
@@ -93,6 +105,7 @@ router.post('/categories', requireAdmin, async (req, res) => {
         image: image ? image.trim() : ''
       });
       await newCategory.save();
+      cache.invalidate('categories:');
       return res.status(201).json({ ok: true, message: 'Category created successfully', category: newCategory });
     }
 
@@ -160,6 +173,8 @@ router.put('/categories/:slug', requireAdmin, async (req, res) => {
         { category: oldSlug },
         { $set: { category: newSlug, categoryName: trimmedName } }
       );
+      cache.invalidate('categories:');
+      cache.invalidate('products:');
 
       return res.json({ ok: true, message: 'Category updated successfully', category });
     }
@@ -251,6 +266,8 @@ router.delete('/categories/:slug', requireAdmin, async (req, res) => {
       } else {
         await Category.deleteMany({ slug: new RegExp(`^${slug}$`, 'i') });
       }
+      cache.invalidate('categories:');
+      cache.invalidate('products:');
 
       return res.json({
         ok: true,
@@ -312,6 +329,12 @@ router.delete('/categories/:slug', requireAdmin, async (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const { category, q, inStockOnly, featuredOnly, sort, limit } = req.query;
+    const cacheKey = `products:list:${req.originalUrl}`;
+    const cached = cache.get(cacheKey);
+    if (cached) {
+      res.setHeader('Cache-Control', 'public, max-age=20, stale-while-revalidate=60');
+      return res.json({ ok: true, count: cached.length, products: cached });
+    }
 
     if (mongoose.connection.readyState === 1) {
       const query = { isPublished: true };
@@ -338,13 +361,15 @@ router.get('/', async (req, res) => {
         default: sortOption = { featured: -1, rating: -1, createdAt: -1 };
       }
 
-      let queryBuilder = Product.find(query).sort(sortOption);
+      let queryBuilder = Product.find(query).sort(sortOption).lean();
       if (limit) {
         const numLimit = parseInt(limit, 10);
         if (!isNaN(numLimit) && numLimit > 0) queryBuilder = queryBuilder.limit(numLimit);
       }
 
       const products = await queryBuilder.exec();
+      cache.set(cacheKey, products, 60000);
+      res.setHeader('Cache-Control', 'public, max-age=20, stale-while-revalidate=60');
       return res.json({ ok: true, count: products.length, products });
     }
 
@@ -389,19 +414,26 @@ router.get('/', async (req, res) => {
 router.get('/:slug', async (req, res) => {
   try {
     const { slug } = req.params;
+    const cacheKey = `products:slug:${slug}`;
+    const cached = cache.get(cacheKey);
+    if (cached) {
+      res.setHeader('Cache-Control', 'public, max-age=20, stale-while-revalidate=60');
+      return res.json({ ok: true, product: cached });
+    }
 
     if (mongoose.connection.readyState === 1) {
-      const product = await Product.findOne({ slug });
+      const product = await Product.findOne({ slug }).lean();
       if (!product) return res.status(404).json({ ok: false, error: 'Product not found.' });
 
       const approvedReviews = await Review.find({
         $or: [{ productSlug: product.slug }, { productId: product.id }],
         status: 'approved'
-      }).sort({ date: -1 });
+      }).sort({ date: -1 }).lean();
 
-      const productObj = product.toObject();
-      productObj.reviews = approvedReviews;
-      return res.json({ ok: true, product: productObj });
+      product.reviews = approvedReviews;
+      cache.set(cacheKey, product, 60000);
+      res.setHeader('Cache-Control', 'public, max-age=20, stale-while-revalidate=60');
+      return res.json({ ok: true, product });
     }
 
     await memoryStore.init();
@@ -537,6 +569,8 @@ router.post('/', requireAdmin, async (req, res) => {
       });
 
       await newProduct.save();
+      cache.invalidate('products:');
+      cache.invalidate('categories:');
       return res.status(201).json({ ok: true, message: 'Product created successfully', product: newProduct });
     }
 
@@ -607,6 +641,8 @@ router.put('/:id', requireAdmin, async (req, res) => {
         { new: true, runValidators: true }
       );
       if (!product) return res.status(404).json({ ok: false, error: 'Product not found.' });
+      cache.invalidate('products:');
+      cache.invalidate('categories:');
       return res.json({ ok: true, message: 'Product updated successfully', product });
     }
 
@@ -632,6 +668,8 @@ router.delete('/:id', requireAdmin, async (req, res) => {
       });
       if (!product) return res.status(404).json({ ok: false, error: 'Product not found.' });
       await Review.deleteMany({ $or: [{ productId: product.id }, { productSlug: product.slug }] });
+      cache.invalidate('products:');
+      cache.invalidate('categories:');
       return res.json({ ok: true, message: 'Product deleted successfully.' });
     }
 
@@ -658,6 +696,8 @@ router.patch('/:id/publish', requireAdmin, async (req, res) => {
       if (!product) return res.status(404).json({ ok: false, error: 'Product not found.' });
       product.isPublished = !product.isPublished;
       await product.save();
+      cache.invalidate('products:');
+      cache.invalidate('categories:');
       return res.json({ ok: true, isPublished: product.isPublished });
     }
 
@@ -687,6 +727,7 @@ router.patch('/:id/stock', requireAdmin, async (req, res) => {
         { new: true }
       );
       if (!product) return res.status(404).json({ ok: false, error: 'Product not found.' });
+      cache.invalidate('products:');
       return res.json({ ok: true, stock: product.stock });
     }
 

@@ -5,6 +5,7 @@ const Review = require('../models/Review');
 const Product = require('../models/Product');
 const { requireAdmin } = require('../middleware/auth');
 const { memoryStore } = require('../utils/memoryStore');
+const cache = require('../utils/cache');
 
 // -------------------------------------------------------------
 // PUBLIC REVIEWS
@@ -152,6 +153,7 @@ router.patch('/:id/status', requireAdmin, async (req, res) => {
       review.status = status;
       await review.save();
       await Review.recalculateProductRating(review.productId, review.productSlug);
+      cache.invalidate('products:');
 
       const product = await Product.findOne({ $or: [{ id: review.productId }, { slug: review.productSlug }] });
       return res.json({
@@ -191,6 +193,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
       const review = await Review.findByIdAndDelete(id);
       if (!review) return res.status(404).json({ ok: false, error: 'Review not found.' });
       await Review.recalculateProductRating(review.productId, review.productSlug);
+      cache.invalidate('products:');
       return res.json({ ok: true, message: 'Review deleted successfully.' });
     }
 

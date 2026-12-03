@@ -2,6 +2,7 @@
 const router = express.Router();
 const Setting = require('../models/Setting');
 const { requireAdmin } = require('../middleware/auth');
+const cache = require('../utils/cache');
 
 const mongoose = require('mongoose');
 const { memoryStore } = require('../utils/memoryStore');
@@ -9,10 +10,16 @@ const { memoryStore } = require('../utils/memoryStore');
 // GET /api/settings (Public website configuration)
 router.get('/', async (req, res) => {
   try {
+    const cached = cache.get('settings:main');
+    if (cached) {
+      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+      return res.json({ ok: true, settings: cached });
+    }
+
     if (mongoose.connection.readyState === 1) {
-      let settings = await Setting.findOne({ key: 'main_settings' });
+      let settings = await Setting.findOne({ key: 'main_settings' }).lean();
       if (!settings) {
-        settings = await Setting.create({
+        const created = await Setting.create({
           key: 'main_settings',
           websiteName: process.env.STORE_NAME || 'RollsPoint',
           tagline: 'Counter supplies, delivered.',
@@ -24,11 +31,15 @@ router.get('/', async (req, res) => {
           contactHours: process.env.STORE_HOURS || 'Mon–Sat · 10:00 am – 8:00 pm',
           shippingRate: parseInt(process.env.FLAT_SHIPPING_RATE || '330', 10)
         });
+        settings = created.toObject();
       }
+      cache.set('settings:main', settings, 120000);
+      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
       return res.json({ ok: true, settings });
     }
 
     await memoryStore.init();
+    cache.set('settings:main', memoryStore.settings, 120000);
     return res.json({ ok: true, settings: memoryStore.settings });
   } catch (err) {
     console.error('Get settings error:', err);
@@ -48,7 +59,8 @@ router.put('/', requireAdmin, async (req, res) => {
         { key: 'main_settings' },
         updateFields,
         { new: true, upsert: true, runValidators: true }
-      );
+      ).lean();
+      cache.invalidate('settings:');
       return res.json({
         ok: true,
         message: 'Website settings updated successfully',
@@ -58,6 +70,7 @@ router.put('/', requireAdmin, async (req, res) => {
 
     await memoryStore.init();
     memoryStore.settings = { ...memoryStore.settings, ...updateFields };
+    cache.invalidate('settings:');
     return res.json({
       ok: true,
       message: 'Website settings updated successfully',

@@ -62,6 +62,15 @@ const formatPrice = n => 'Rs. ' + Number(n || 0).toLocaleString('en-US');
 const formatDate = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 const debounce = (fn, ms = 160) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
+// Optimize Cloudinary image URLs automatically (WebP/AVIF + auto quality + responsive width)
+function optImg(url, width = 600) {
+  if (!url || typeof url !== 'string') return url;
+  if (url.includes('res.cloudinary.com') && url.includes('/image/upload/') && !url.includes('f_auto')) {
+    return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+  }
+  return url;
+}
+
 const STAR = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.7l2.47 5.01 5.53.8-4 3.9.94 5.5L10 14.3l-4.94 2.6.94-5.5-4-3.9 5.53-.8z"/></svg>';
 
 function stars(rating, cls = '') {
@@ -140,15 +149,15 @@ const Components = {
   productCard(p, catName) {
     const disc = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
     const out = p.stock <= 0;
-    const img0 = (p.images && p.images[0]) || 'https://picsum.photos/600/600';
-    const img1 = (p.images && p.images[1]) || img0;
+    const img0 = optImg((p.images && p.images[0]) || 'https://picsum.photos/600/600', 500);
+    const img1 = optImg((p.images && p.images[1]) || img0, 500);
     const categoryTitle = catName || p.categoryName || p.category || '';
 
     return `
-    <article class="p-card reveal">
+    <article class="p-card reveal" data-prefetch-slug="${esc(p.slug)}">
       <a class="p-media" href="#/product/${p.slug}" aria-label="${esc(p.name)}">
-        <img class="main" src="${img0}" alt="${esc(p.name)}" loading="lazy">
-        <img class="alt" src="${img1}" alt="" loading="lazy" aria-hidden="true">
+        <img class="main" src="${img0}" alt="${esc(p.name)}" loading="lazy" decoding="async">
+        <img class="alt" src="${img1}" alt="" loading="lazy" decoding="async" aria-hidden="true">
         ${out ? '<span class="p-out-badge">Out of stock</span>'
               : disc ? `<span class="p-badge">−${disc}%</span>` : ''}
       </a>
@@ -412,7 +421,7 @@ const Pages = {
       const tiles = cats.map((c) => `
         <a class="cat-tile reveal"
            href="#/category/${c.slug}">
-          <img src="${c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/720/720.jpg`}" alt="${esc(c.name)}" loading="lazy">
+          <img src="${optImg(c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/720/720.jpg`, 500)}" alt="${esc(c.name)}" loading="lazy" decoding="async">
           <span class="cat-arrow"><i data-lucide="arrow-up-right"></i></span>
           <span class="cat-info"><b>${esc(c.name)}</b><span>${c.count} product${c.count !== 1 ? 's' : ''}</span></span>
         </a>`).join('');
@@ -449,7 +458,7 @@ const Pages = {
               return `
               <div class="banner-slide ${i === 0 ? 'active' : ''}" data-index="${i}">
                 <a href="${destLink}" class="banner-slide-link" title="Open Featured Banner">
-                  <img src="${esc(imgUrl)}" alt="${esc(BUSINESS.name)} Banner ${i + 1}" class="banner-slide-img" loading="${i === 0 ? 'eager' : 'lazy'}">
+                  <img src="${esc(optImg(imgUrl, 1200))}" alt="${esc(BUSINESS.name)} Banner ${i + 1}" class="banner-slide-img" loading="${i === 0 ? 'eager' : 'lazy'}" ${i === 0 ? 'fetchpriority="high"' : ''} decoding="async">
                 </a>
               </div>
             `;
@@ -1021,15 +1030,37 @@ const Pages = {
     }
   },
 
-  // ---------------- ADMIN PANEL ENTRY ----------------
+  // ---------------- ADMIN PANEL ENTRY (Lazy-loaded) ----------------
   admin: {
-    async load() { return {}; },
+    _assetsPromise: null,
+    loadAssets() {
+      if (typeof AdminUI !== 'undefined') return Promise.resolve();
+      if (this._assetsPromise) return this._assetsPromise;
+      this._assetsPromise = new Promise((resolve, reject) => {
+        if (!document.querySelector('link[href="/css/admin.css"]')) {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = '/css/admin.css';
+          document.head.appendChild(link);
+        }
+        const script = document.createElement('script');
+        script.src = '/js/admin.js';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.body.appendChild(script);
+      });
+      return this._assetsPromise;
+    },
+    async load() {
+      await this.loadAssets();
+      return {};
+    },
     render() {
       return `<div id="admin-root-container"></div>`;
     },
     mount() {
       const container = document.getElementById('admin-root-container');
-      if (container) AdminUI.render(container);
+      if (container && typeof AdminUI !== 'undefined') AdminUI.render(container);
     }
   },
 
@@ -1088,7 +1119,33 @@ const Router = {
     }
 
     const app = document.getElementById('app');
-    app.innerHTML = `<div style="text-align:center;padding:70px 20px"><span class="spinner" style="width:30px;height:30px;border-top-color:var(--accent)"></span></div>`;
+    if (cur.path === '/' || cur.path === '') {
+      app.innerHTML = `
+        <div class="sk-hero"></div>
+        <div class="container" style="padding:28px 0">
+          <div class="sk-grid-cats">${'<div class="sk-box sk-cat"></div>'.repeat(6)}</div>
+          <div class="sk-grid-prods" style="margin-top:32px">${'<div class="sk-box sk-prod"></div>'.repeat(4)}</div>
+        </div>`;
+    } else if (cur.path.startsWith('/product/')) {
+      app.innerHTML = `
+        <div class="container" style="padding:28px 0">
+          <div class="sk-pdp">
+            <div class="sk-box" style="aspect-ratio:1/1;border-radius:16px"></div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="sk-box" style="height:20px;width:35%"></div>
+              <div class="sk-box" style="height:36px;width:85%"></div>
+              <div class="sk-box" style="height:28px;width:45%"></div>
+              <div class="sk-box" style="height:90px;width:100%"></div>
+              <div class="sk-box" style="height:50px;width:100%;border-radius:12px"></div>
+            </div>
+          </div>
+        </div>`;
+    } else {
+      app.innerHTML = `
+        <div class="container" style="padding:36px 0">
+          <div class="sk-grid-prods">${'<div class="sk-box sk-prod"></div>'.repeat(8)}</div>
+        </div>`;
+    }
 
     let data;
     try {
@@ -1811,74 +1868,118 @@ function hydrateReveals(scope = document) {
   scope.querySelectorAll('.reveal:not(.in)').forEach(el => revealObserver.observe(el));
 }
 
-// Application Bootstrap
+// Helper to apply DB settings to BUSINESS & CSS variables
+function applySettingsToBusiness(settings) {
+  if (!settings) return;
+  BUSINESS = {
+    name: settings.websiteName || BUSINESS.name,
+    tagline: settings.tagline || BUSINESS.tagline,
+    heroKicker: settings.heroKicker || BUSINESS.heroKicker,
+    heroTitle: settings.heroTitle || BUSINESS.heroTitle,
+    heroSubtitle: settings.heroSubtitle || BUSINESS.heroSubtitle,
+    heroStats: settings.heroStats || BUSINESS.heroStats,
+    heroChip: settings.heroChip !== undefined ? settings.heroChip : BUSINESS.heroChip,
+    heroBtn1Text: settings.heroBtn1Text || BUSINESS.heroBtn1Text,
+    heroBtn2Text: settings.heroBtn2Text || BUSINESS.heroBtn2Text,
+    heroImage: settings.heroImage || BUSINESS.heroImage,
+    heroImages: (settings.heroImages && settings.heroImages.length) ? settings.heroImages : (BUSINESS.heroImages || []),
+    heroBanners: (settings.heroBanners && settings.heroBanners.length) ? settings.heroBanners : (BUSINESS.heroBanners || []),
+    heroInterval: settings.heroInterval !== undefined ? settings.heroInterval : (BUSINESS.heroInterval || 3),
+    heroProductSlug: settings.heroProductSlug !== undefined ? settings.heroProductSlug : BUSINESS.heroProductSlug,
+    usp1Title: settings.usp1Title || BUSINESS.usp1Title,
+    usp1Sub: settings.usp1Sub || BUSINESS.usp1Sub,
+    usp2Title: settings.usp2Title || BUSINESS.usp2Title,
+    usp2Sub: settings.usp2Sub || BUSINESS.usp2Sub,
+    usp3Title: settings.usp3Title || BUSINESS.usp3Title,
+    usp3Sub: settings.usp3Sub || BUSINESS.usp3Sub,
+    usp4Title: settings.usp4Title || BUSINESS.usp4Title,
+    usp4Sub: settings.usp4Sub || BUSINESS.usp4Sub,
+    logo: settings.logo || BUSINESS.logo,
+    whatsappLocal: settings.whatsappNumber || BUSINESS.whatsappLocal,
+    whatsappIntl: settings.whatsappIntl || BUSINESS.whatsappIntl,
+    email: settings.contactEmail || BUSINESS.email,
+    address: settings.contactAddress || BUSINESS.address,
+    mapsUrl: settings.googleMapsUrl || BUSINESS.mapsUrl,
+    hours: settings.contactHours || BUSINESS.hours,
+    shippingRate: settings.shippingRate !== undefined ? settings.shippingRate : BUSINESS.shippingRate,
+    footerAboutText: settings.footerAboutText || BUSINESS.footerAboutText,
+    dealKicker: settings.dealKicker || BUSINESS.dealKicker,
+    dealTitle: settings.dealTitle || BUSINESS.dealTitle,
+    dealSubtitle: settings.dealSubtitle || BUSINESS.dealSubtitle,
+    dealImage: settings.dealImage || BUSINESS.dealImage,
+    dealTag: settings.dealTag !== undefined ? settings.dealTag : BUSINESS.dealTag,
+    dealBtnText: settings.dealBtnText || BUSINESS.dealBtnText,
+    dealBtnHref: settings.dealBtnHref || BUSINESS.dealBtnHref
+  };
+  if (settings.primaryColor) document.documentElement.style.setProperty('--accent', settings.primaryColor);
+  if (settings.secondaryColor) document.documentElement.style.setProperty('--ink', settings.secondaryColor);
+}
+
+function renderShell(cats) {
+  UI.renderTopbar();
+  UI.renderHeader(cats);
+  UI.renderDrawer(cats);
+  UI.renderFooter(cats);
+  UI.renderBottomBar(cats);
+  bindSearch();
+}
+
+// Prefetch product details when hovering or touching a product card
+document.addEventListener('pointerenter', (e) => {
+  const card = e.target.closest && e.target.closest('[data-prefetch-slug]');
+  if (card) Api.prefetchProduct(card.dataset.prefetchSlug);
+}, true);
+document.addEventListener('touchstart', (e) => {
+  const card = e.target.closest && e.target.closest('[data-prefetch-slug]');
+  if (card) Api.prefetchProduct(card.dataset.prefetchSlug);
+}, { passive: true });
+
+// Application Bootstrap (Parallel + Instant Stale-While-Revalidate)
 (async function init() {
   try {
-    // 1. Fetch dynamic settings from MongoDB Atlas
-    const settings = await Api.getSettings().catch(() => null);
-    if (settings) {
-      BUSINESS = {
-        name: settings.websiteName || BUSINESS.name,
-        tagline: settings.tagline || BUSINESS.tagline,
-        heroKicker: settings.heroKicker || BUSINESS.heroKicker,
-        heroTitle: settings.heroTitle || BUSINESS.heroTitle,
-        heroSubtitle: settings.heroSubtitle || BUSINESS.heroSubtitle,
-        heroStats: settings.heroStats || BUSINESS.heroStats,
-        heroChip: settings.heroChip !== undefined ? settings.heroChip : BUSINESS.heroChip,
-        heroBtn1Text: settings.heroBtn1Text || BUSINESS.heroBtn1Text,
-        heroBtn2Text: settings.heroBtn2Text || BUSINESS.heroBtn2Text,
-        heroImage: settings.heroImage || BUSINESS.heroImage,
-        heroImages: (settings.heroImages && settings.heroImages.length) ? settings.heroImages : (BUSINESS.heroImages || []),
-        heroBanners: (settings.heroBanners && settings.heroBanners.length) ? settings.heroBanners : (BUSINESS.heroBanners || []),
-        heroInterval: settings.heroInterval !== undefined ? settings.heroInterval : (BUSINESS.heroInterval || 3),
-        heroProductSlug: settings.heroProductSlug !== undefined ? settings.heroProductSlug : BUSINESS.heroProductSlug,
-        usp1Title: settings.usp1Title || BUSINESS.usp1Title,
-        usp1Sub: settings.usp1Sub || BUSINESS.usp1Sub,
-        usp2Title: settings.usp2Title || BUSINESS.usp2Title,
-        usp2Sub: settings.usp2Sub || BUSINESS.usp2Sub,
-        usp3Title: settings.usp3Title || BUSINESS.usp3Title,
-        usp3Sub: settings.usp3Sub || BUSINESS.usp3Sub,
-        usp4Title: settings.usp4Title || BUSINESS.usp4Title,
-        usp4Sub: settings.usp4Sub || BUSINESS.usp4Sub,
-        logo: settings.logo || BUSINESS.logo,
-        whatsappLocal: settings.whatsappNumber || BUSINESS.whatsappLocal,
-        whatsappIntl: settings.whatsappIntl || BUSINESS.whatsappIntl,
-        email: settings.contactEmail || BUSINESS.email,
-        address: settings.contactAddress || BUSINESS.address,
-        mapsUrl: settings.googleMapsUrl || BUSINESS.mapsUrl,
-        hours: settings.contactHours || BUSINESS.hours,
-        shippingRate: settings.shippingRate !== undefined ? settings.shippingRate : BUSINESS.shippingRate,
-        footerAboutText: settings.footerAboutText || BUSINESS.footerAboutText,
-        dealKicker: settings.dealKicker || BUSINESS.dealKicker,
-        dealTitle: settings.dealTitle || BUSINESS.dealTitle,
-        dealSubtitle: settings.dealSubtitle || BUSINESS.dealSubtitle,
-        dealImage: settings.dealImage || BUSINESS.dealImage,
-        dealTag: settings.dealTag !== undefined ? settings.dealTag : BUSINESS.dealTag,
-        dealBtnText: settings.dealBtnText || BUSINESS.dealBtnText,
-        dealBtnHref: settings.dealBtnHref || BUSINESS.dealBtnHref
-      };
+    window.addEventListener('hashchange', () => Router.render());
 
-      if (settings.primaryColor) {
-        document.documentElement.style.setProperty('--accent', settings.primaryColor);
+    // 1. Instant Paint from localStorage cache if available (0ms repeat load)
+    const cachedSettings = Api.getCached('settings', 86400000);
+    const cachedCats = Api.getCached('categories', 86400000);
+    const cachedFeatured = Api.getCached('products?featuredOnly=true', 86400000);
+
+    if (cachedSettings) applySettingsToBusiness(cachedSettings);
+
+    if (cachedSettings && cachedCats) {
+      renderShell(cachedCats);
+      // Pre-seed memory cache if featured is also cached for 0ms home render
+      if (cachedFeatured && !Api._memCache.has('products?featuredOnly=true')) {
+        Api._memCache.set('products?featuredOnly=true', { ts: Date.now(), data: cachedFeatured });
       }
-      if (settings.secondaryColor) {
-        document.documentElement.style.setProperty('--ink', settings.secondaryColor);
-      }
+      await Router.render();
+      refreshIcons();
+
+      // Silently revalidate in background without blocking UI
+      Promise.all([
+        Api.getSettings(true).catch(() => null),
+        Api.getCategories(true).catch(() => null)
+      ]).then(([freshSettings, freshCats]) => {
+        if (freshSettings) applySettingsToBusiness(freshSettings);
+        if (freshCats) renderShell(freshCats);
+        refreshIcons();
+      });
+      return;
     }
 
-    // 2. Fetch categories
-    const cats = await Api.getCategories().catch(() => []);
+    // 2. Fresh visit: render default shell immediately & fetch all initial data in PARALLEL (no waterfall!)
+    renderShell([]);
+    const cur = Router.current();
+    const isHome = !cur || cur.path === '/' || cur.path === '';
 
-    // 3. Render Header, Topbar, Drawer, Footer, Bottom Bar
-    UI.renderTopbar();
-    UI.renderHeader(cats);
-    UI.renderDrawer(cats);
-    UI.renderFooter(cats);
-    UI.renderBottomBar(cats);
-    bindSearch();
+    const [settings, cats] = await Promise.all([
+      Api.getSettings().catch(() => null),
+      Api.getCategories().catch(() => []),
+      isHome ? Api.getProducts({ featuredOnly: true }).catch(() => []) : Promise.resolve(null)
+    ]);
 
-    // 4. Initial Route Render
-    window.addEventListener('hashchange', () => Router.render());
+    if (settings) applySettingsToBusiness(settings);
+    renderShell(cats);
     await Router.render();
     refreshIcons();
   } catch (err) {

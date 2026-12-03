@@ -2089,3 +2089,46 @@ footer { background: var(--ink-bg); color: var(--inv); }
   width: fit-content;
 }
 
+/* Instant Shimmer Skeleton Loaders */
+@keyframes sk-shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.sk-box {
+  background: linear-gradient(90deg, var(--paper-deep, #efeae0) 25%, #f7f4ee 50%, var(--paper-deep, #efeae0) 75%);
+  background-size: 800px 100%;
+  animation: sk-shimmer 1.2s infinite linear;
+  border-radius: 12px;
+}
+.sk-hero {
+  width: 100%;
+  height: clamp(220px, 38vw, 460px);
+  background: linear-gradient(90deg, #eae4d8 25%, #f5f1e8 50%, #eae4d8 75%);
+  background-size: 800px 100%;
+  animation: sk-shimmer 1.2s infinite linear;
+}
+.sk-grid-cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+.sk-cat { height: 150px; }
+.sk-grid-prods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.sk-prod { height: 320px; }
+.sk-pdp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+@media (max-width: 768px) {
+  .sk-grid-cats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sk-cat { height: 110px; }
+  .sk-grid-prods { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sk-prod { height: 240px; }
+  .sk-pdp { grid-template-columns: 1fr; gap: 18px; }
+}
+

@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const zlib = require('zlib');
 const { connectDB } = require('./config/db');
 const Product = require('./models/Product');
 
@@ -27,9 +28,59 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Static Assets Hosting (Public folder)
-app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
+// Lightweight Gzip Compression for JSON, HTML, CSS, JS responses
+app.use((req, res, next) => {
+  const acceptEncoding = req.headers['accept-encoding'] || '';
+  if (!acceptEncoding.includes('gzip') || req.method === 'HEAD') return next();
+
+  const origSend = res.send.bind(res);
+  const origJson = res.json.bind(res);
+
+  function sendGzipped(body, isJson) {
+    if (res.headersSent) return;
+    if (isJson && typeof body !== 'string' && !Buffer.isBuffer(body)) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      body = JSON.stringify(body);
+    }
+    const contentType = res.getHeader('Content-Type') || '';
+    const isCompressible = /json|text|javascript|xml|svg/i.test(String(contentType));
+    const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body || ''));
+    if (!isCompressible || buf.length < 1024) {
+      return origSend(buf);
+    }
+    zlib.gzip(buf, (err, compressed) => {
+      if (err) return origSend(buf);
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.removeHeader('Content-Length');
+      return origSend(compressed);
+    });
+  }
+
+  res.json = (body) => sendGzipped(body, true);
+  res.send = (body) => {
+    if (typeof body === 'string' || Buffer.isBuffer(body)) {
+      return sendGzipped(body, false);
+    }
+    return origSend(body);
+  };
+  next();
+});
+
+// Static Assets Hosting (Public folder) with browser caching for JS/CSS/Images
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '7d',
+  etag: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    }
+  }
+}));
+app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads'), {
+  maxAge: '30d',
+  etag: true
+}));
 
 // API Routes
 app.use('/api/auth', authRoutes);

@@ -35,9 +35,48 @@ const Api = {
   },
 
   // -------------------------------------------------------------
+  // Client-Side Memory + LocalStorage SWR Cache & Deduplication
+  // -------------------------------------------------------------
+  _memCache: new Map(),
+  _inflight: new Map(),
+
+  getCached(key, maxAgeMs = 300000) {
+    const mem = this._memCache.get(key);
+    if (mem && Date.now() - mem.ts < maxAgeMs) return mem.data;
+    try {
+      const raw = localStorage.getItem(`rp_cache_${key}`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Date.now() - parsed.ts < maxAgeMs) {
+        this._memCache.set(key, parsed);
+        return parsed.data;
+      }
+    } catch (e) {}
+    return null;
+  },
+
+  setCached(key, data) {
+    const entry = { ts: Date.now(), data };
+    this._memCache.set(key, entry);
+    try {
+      localStorage.setItem(`rp_cache_${key}`, JSON.stringify(entry));
+    } catch (e) {}
+  },
+
+  clearPublicCache() {
+    this._memCache.clear();
+    try {
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('rp_cache_')) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+  },
+
+  // -------------------------------------------------------------
   // Internal Fetch Wrapper
   // -------------------------------------------------------------
   async request(endpoint, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
     const url = `${this.baseUrl}${endpoint}`;
     const headers = options.headers || {};
 
@@ -50,34 +89,64 @@ const Api = {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    try {
-      const res = await fetch(url, { ...options, headers });
-      const data = await res.json().catch(() => ({ ok: false, error: 'Malformed server response' }));
-
-      if (!res.ok) {
-        if (res.status === 401 && endpoint.includes('admin')) {
-          this.logout();
-        }
-        throw new Error(data.error || `HTTP error ${res.status}`);
-      }
-      return data;
-    } catch (err) {
-      console.error(`API Error [${endpoint}]:`, err.message);
-      throw err;
+    // Deduplicate concurrent identical GET requests
+    if (method === 'GET' && !endpoint.includes('admin') && this._inflight.has(endpoint)) {
+      return this._inflight.get(endpoint);
     }
+
+    const execFetch = (async () => {
+      try {
+        const res = await fetch(url, { ...options, headers });
+        const data = await res.json().catch(() => ({ ok: false, error: 'Malformed server response' }));
+
+        if (!res.ok) {
+          if (res.status === 401 && endpoint.includes('admin')) {
+            this.logout();
+          }
+          throw new Error(data.error || `HTTP error ${res.status}`);
+        }
+
+        // Invalidate public cache on any admin or review write
+        if (method !== 'GET' && !endpoint.startsWith('/orders')) {
+          this.clearPublicCache();
+        }
+        return data;
+      } catch (err) {
+        console.error(`API Error [${endpoint}]:`, err.message);
+        throw err;
+      } finally {
+        if (method === 'GET') this._inflight.delete(endpoint);
+      }
+    })();
+
+    if (method === 'GET' && !endpoint.includes('admin')) {
+      this._inflight.set(endpoint, execFetch);
+    }
+    return execFetch;
   },
 
   // -------------------------------------------------------------
-  // Public Catalog & Settings
+  // Public Catalog & Settings (with SWR Cache)
   // -------------------------------------------------------------
-  async getSettings() {
+  async getSettings(forceRefresh = false) {
+    if (!forceRefresh) {
+      const mem = this._memCache.get('settings');
+      if (mem && Date.now() - mem.ts < 60000) return mem.data;
+    }
     const res = await this.request('/settings');
+    if (res.settings) this.setCached('settings', res.settings);
     return res.settings;
   },
 
-  async getCategories() {
+  async getCategories(forceRefresh = false) {
+    if (!forceRefresh) {
+      const mem = this._memCache.get('categories');
+      if (mem && Date.now() - mem.ts < 60000) return mem.data;
+    }
     const res = await this.request('/products/categories');
-    return res.categories || [];
+    const cats = res.categories || [];
+    this.setCached('categories', cats);
+    return cats;
   },
 
   async getProducts(opts = {}) {
@@ -90,13 +159,31 @@ const Api = {
     if (opts.limit) params.append('limit', opts.limit);
 
     const queryStr = params.toString() ? `?${params.toString()}` : '';
+    const cacheKey = `products${queryStr}`;
+    if (!opts.forceRefresh && !opts.q) {
+      const mem = this._memCache.get(cacheKey);
+      if (mem && Date.now() - mem.ts < 45000) return mem.data;
+    }
     const res = await this.request(`/products${queryStr}`);
-    return res.products || [];
+    const products = res.products || [];
+    if (!opts.q) this.setCached(cacheKey, products);
+    return products;
   },
 
   async getProduct(slug) {
+    const cacheKey = `product_${slug}`;
+    const mem = this._memCache.get(cacheKey);
+    if (mem && Date.now() - mem.ts < 45000) return mem.data;
     const res = await this.request(`/products/${encodeURIComponent(slug)}`);
+    if (res.product) this.setCached(cacheKey, res.product);
     return res.product;
+  },
+
+  prefetchProduct(slug) {
+    if (!slug) return;
+    const cacheKey = `product_${slug}`;
+    if (this._memCache.get(cacheKey) || this._inflight.has(`/products/${encodeURIComponent(slug)}`)) return;
+    this.getProduct(slug).catch(() => {});
   },
 
   async getProductById(id) {
