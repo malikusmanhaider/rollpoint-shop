@@ -1,0 +1,1241 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+  Check, FolderTree, LayoutDashboard, LayoutGrid, List, Lock, LogOut,
+  Package, Palette, Pencil, Plus, RotateCcw, Search, ShoppingBag, Sliders,
+  Star, Store, Trash2, Upload
+} from 'lucide-react';
+import { applyThemeVars, DEFAULT_THEME, useStore } from '@/components/StoreContext';
+import { formatPKR } from '@/components/ProductCard';
+
+export default function AdminPage() {
+  const { toast, refreshStoreData } = useStore();
+  const [authLoading, setAuthLoading] = useState(true);
+  const [admin, setAdmin] = useState(null);
+  const [tab, setTab] = useState('dashboard');
+
+  // Login Form
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+
+  // Admin Data
+  const [stats, setStats] = useState(null);
+  const [recentOrders, setRecentOrders] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [settings, setSettings] = useState({});
+
+  // Filters & Modals
+  const [prodSearch, setProdSearch] = useState('');
+  const [prodView, setProdView] = useState('grid');
+  const [prodCategory, setProdCategory] = useState('all');
+  const [prodModal, setProdModal] = useState(null); // null or product object
+  const [catName, setCatName] = useState('');
+  const [catImg, setCatImg] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState('All');
+  const [themeCfg, setThemeCfg] = useState(DEFAULT_THEME);
+
+  const checkSession = async () => {
+    setAuthLoading(true);
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'include' }).then((r) => r.json());
+      if (res.ok && res.admin) {
+        setAdmin(res.admin);
+      } else {
+        setAdmin(null);
+      }
+    } catch {
+      setAdmin(null);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    checkSession();
+  }, []);
+
+  const loadTabData = async (activeTab) => {
+    try {
+      if (activeTab === 'dashboard') {
+        const res = await fetch('/api/auth/stats', { credentials: 'include' }).then((r) => r.json());
+        if (res.ok) {
+          setStats(res.stats);
+          setRecentOrders(res.recentOrders || []);
+        }
+      } else if (activeTab === 'products') {
+        const [pRes, cRes] = await Promise.all([
+          fetch('/api/products/admin/all', { credentials: 'include' }).then((r) => r.json()),
+          fetch('/api/products/categories?includeAll=true').then((r) => r.json()),
+        ]);
+        if (pRes.ok) setProducts(pRes.products || []);
+        if (cRes.ok) setCategories(cRes.categories || []);
+      } else if (activeTab === 'categories') {
+        const cRes = await fetch('/api/products/categories?includeAll=true').then((r) => r.json());
+        if (cRes.ok) setCategories(cRes.categories || []);
+      } else if (activeTab === 'orders') {
+        const oRes = await fetch('/api/orders', { credentials: 'include' }).then((r) => r.json());
+        if (oRes.ok) setOrders(oRes.orders || []);
+      } else if (activeTab === 'reviews') {
+        const rRes = await fetch('/api/reviews', { credentials: 'include' }).then((r) => r.json());
+        if (rRes.ok) setReviews(rRes.reviews || []);
+      } else if (activeTab === 'colors' || activeTab === 'settings') {
+        const [sRes, pRes] = await Promise.all([
+          fetch('/api/settings').then((r) => r.json()),
+          fetch('/api/products/admin/all', { credentials: 'include' }).then((r) => r.json()),
+        ]);
+        if (sRes.ok && sRes.settings) {
+          setSettings(sRes.settings);
+          setThemeCfg({ ...DEFAULT_THEME, ...(sRes.settings.themeColors || {}) });
+        }
+        if (pRes.ok) setProducts(pRes.products || []);
+      }
+    } catch (err) {
+      toast('Failed to load data', 'error');
+    }
+  };
+
+  useEffect(() => {
+    if (admin) loadTabData(tab);
+  }, [admin, tab]);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginBusy(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: loginEmail.trim(), password: loginPass }),
+      }).then((r) => r.json());
+      if (!res.ok) throw new Error(res.error || 'Login failed');
+      setAdmin(res.admin);
+      setLoginPass('');
+      toast('Welcome to Rolls Point Admin!', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    setAdmin(null);
+    toast('Logged out successfully', 'success');
+  };
+
+  const handleTogglePublish = async (p) => {
+    const res = await fetch(`/api/products/admin/${p.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ togglePublish: true }),
+    }).then((r) => r.json());
+    if (res.ok) {
+      setProducts((prev) => prev.map((x) => (x.id === p.id ? { ...x, isPublished: res.isPublished } : x)));
+      toast(`Product is now ${res.isPublished ? 'Visible' : 'Hidden'}`, 'success');
+      refreshStoreData();
+    }
+  };
+
+  const handleUploadImage = async (file) => {
+    const fd = new FormData();
+    fd.append('images', file);
+    const res = await fetch('/api/upload', { method: 'POST', credentials: 'include', body: fd }).then((r) => r.json());
+    if (!res.ok) throw new Error(res.error || 'Upload failed');
+    return res.url;
+  };
+
+  if (authLoading) {
+    return <div style={{ padding: 80, textAlign: 'center' }}>Checking admin session…</div>;
+  }
+
+  if (!admin) {
+    return (
+      <div className="admin-login-wrap">
+        <div className="admin-card">
+          <div className="lock-ring"><Lock /></div>
+          <h1 className="kv-display" style={{ fontSize: 28 }}>Admin Login</h1>
+          <p>Sign in with your Rolls Point staff credentials.</p>
+          <form onSubmit={handleLogin} style={{ display: 'grid', gap: 14 }}>
+            <div className="kv-input-wrap">
+              <label>Admin Email</label>
+              <input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required placeholder="admin@rollspoint.pk" />
+            </div>
+            <div className="kv-input-wrap">
+              <label>Password</label>
+              <input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} required placeholder="••••••••" />
+            </div>
+            <button type="submit" className="kv-btn-dark" disabled={loginBusy} style={{ justifyContent: 'center', marginTop: 6 }}>
+              {loginBusy ? 'Signing in…' : 'Sign In to Dashboard'}
+            </button>
+            <Link href="/" className="kv-btn-outline" style={{ justifyContent: 'center' }}>Back to Storefront</Link>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="admin-layout" style={{ maxWidth: 1440, margin: '0 auto', padding: '20px 24px 48px', gap: 20 }}>
+      <aside className="admin-sidebar">
+        <div className="admin-sidebar-header">
+          <span className="brand-name" style={{ fontSize: 20 }}>Roll<em>Admin</em></span>
+          <span className="admin-badge" style={{ marginLeft: 8 }}>{admin.role}</span>
+        </div>
+
+        <nav className="admin-nav">
+          {[
+            { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+            { id: 'products', label: 'Products', icon: Package },
+            { id: 'categories', label: 'Categories', icon: FolderTree },
+            { id: 'orders', label: 'Orders', icon: ShoppingBag },
+            { id: 'reviews', label: 'Reviews', icon: Star },
+            { id: 'colors', label: 'Colors & Theme', icon: Palette },
+            { id: 'settings', label: 'Theme & Settings', icon: Sliders },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.id}
+                className={`admin-nav-item ${tab === item.id ? 'active' : ''}`}
+                onClick={() => setTab(item.id)}
+              >
+                <Icon style={{ width: 17, height: 17 }} />
+                <span>{item.label}</span>
+              </div>
+            );
+          })}
+          <Link href="/" className="admin-nav-item" style={{ marginTop: 8, border: '1px solid var(--line)' }}>
+            <Store style={{ width: 17, height: 17 }} />
+            <span>Storefront</span>
+          </Link>
+        </nav>
+
+        <div className="admin-sidebar-foot">
+          <div className="admin-user-info">
+            <b>{admin.name}</b>
+            <span>{admin.email}</span>
+          </div>
+          <button type="button" className="kv-btn-outline" onClick={handleLogout} style={{ width: '100%', justifyContent: 'center', padding: '8px 14px', fontSize: 12.5 }}>
+            <LogOut style={{ width: 15, height: 15 }} /> Logout
+          </button>
+        </div>
+      </aside>
+
+      <main className="admin-main" style={{ padding: 0, minWidth: 0 }}>
+        {/* DASHBOARD */}
+        {tab === 'dashboard' && stats && (
+          <div>
+            <div className="admin-page-head">
+              <h1 className="kv-display" style={{ fontSize: 30, marginBottom: 18 }}>Dashboard Overview</h1>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16, marginBottom: 24 }}>
+              {[
+                { label: 'Total Revenue', val: formatPKR(stats.totalRevenue) },
+                { label: 'Total Orders', val: stats.totalOrders },
+                { label: 'Pending Orders', val: stats.pendingOrders },
+                { label: 'Published Products', val: `${stats.publishedProducts} / ${stats.totalProducts}` },
+              ].map((m) => (
+                <div key={m.label} className="admin-card" style={{ padding: 22 }}>
+                  <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>{m.label}</div>
+                  <div className="kv-mono" style={{ fontSize: 26, fontWeight: 700, marginTop: 8 }}>{m.val}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="admin-card" style={{ padding: 24 }}>
+              <h3 style={{ margin: '0 0 14px' }}>Recent Orders</h3>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ textAlign: 'left', fontSize: 12, color: 'var(--muted)', borderBottom: '1px solid var(--line)' }}>
+                      <th style={{ padding: 10 }}>Order ID</th>
+                      <th style={{ padding: 10 }}>Customer</th>
+                      <th style={{ padding: 10 }}>Product</th>
+                      <th style={{ padding: 10 }}>Payment</th>
+                      <th style={{ padding: 10 }}>Total</th>
+                      <th style={{ padding: 10 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentOrders.map((o) => (
+                      <tr key={o.orderId} style={{ borderBottom: '1px solid var(--line)', fontSize: 13.5 }}>
+                        <td style={{ padding: 10 }} className="kv-mono">{o.orderId}</td>
+                        <td style={{ padding: 10 }}>{o.customerName} ({o.customerCity})</td>
+                        <td style={{ padding: 10 }}>
+                          {Array.isArray(o.items) && o.items.length > 0 ? (
+                            <div style={{ display: 'grid', gap: 2 }}>
+                              {o.items.map((it, idx) => (
+                                <div key={idx}>{it.productName} × {it.quantity}</div>
+                              ))}
+                            </div>
+                          ) : (
+                            `${o.productName} × ${o.quantity}`
+                          )}
+                        </td>
+                        <td style={{ padding: 10 }}>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              padding: '3px 9px',
+                              borderRadius: 999,
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                              background: o.paymentMethod === 'cod' ? 'rgba(180, 83, 9, 0.12)' : 'rgba(35, 120, 75, 0.12)',
+                              color: o.paymentMethod === 'cod' ? '#b45309' : '#23784b',
+                            }}
+                          >
+                            {o.paymentMethod === 'cod' ? 'COD (+6%)' : 'Advance'}
+                          </span>
+                        </td>
+                        <td style={{ padding: 10 }} className="kv-mono">{formatPKR(o.grandTotal)}</td>
+                        <td style={{ padding: 10 }}>{o.orderStatus}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* PRODUCTS */}
+        {tab === 'products' && (() => {
+          const totalCount = products.length;
+          const soldOutCount = products.filter((p) => Number(p.stock || 0) <= 0).length;
+          const lowStockCount = products.filter((p) => {
+            const s = Number(p.stock || 0);
+            return s > 0 && s <= 5;
+          }).length;
+          const inStockCount = Math.max(0, totalCount - soldOutCount - lowStockCount);
+          const totalUnits = products.reduce((sum, p) => sum + Math.max(0, Number(p.stock || 0)), 0);
+          const stockValue = products.reduce((sum, p) => sum + Math.max(0, Number(p.stock || 0)) * Number(p.price || 0), 0);
+          const filteredProducts = products.filter((p) => {
+            const matchesCat = prodCategory === 'all' || p.category === prodCategory;
+            const q = prodSearch.trim().toLowerCase();
+            const matchesSearch = !q || `${p.name} ${p.id} ${p.category || ''}`.toLowerCase().includes(q);
+            return matchesCat && matchesSearch;
+          });
+          const openNewProduct = () => setProdModal({
+            name: '', price: 0, oldPrice: '', category: categories[0]?.slug || 'general',
+            stock: 10, shortDescription: '', description: '', images: [],
+            featured: false, isPublished: true, keywords: []
+          });
+          const handleDeleteProduct = async (p) => {
+            if (!confirm(`Delete ${p.name}?`)) return;
+            const res = await fetch(`/api/products/admin/${p.id}`, { method: 'DELETE', credentials: 'include' }).then((r) => r.json());
+            if (res.ok) {
+              setProducts((prev) => prev.filter((x) => x.id !== p.id));
+              refreshStoreData();
+              toast('Product deleted', 'success');
+            }
+          };
+
+          return (
+            <div className="mp-wrap">
+              {/* Catalogue Header */}
+              <div className="mp-header">
+                <div>
+                  <p className="mp-eyebrow">Catalogue · Rolls Point</p>
+                  <h1 className="mp-title kv-display">Product catalogue</h1>
+                  <p className="mp-sub">
+                    {totalCount} products · {lowStockCount} low on stock · {soldOutCount} sold out
+                  </p>
+                </div>
+                <div className="mp-header-actions">
+                  <div className="mp-view-toggle" role="group" aria-label="Product view mode">
+                    <button
+                      type="button"
+                      className={`mp-view-btn ${prodView === 'grid' ? 'active' : ''}`}
+                      onClick={() => setProdView('grid')}
+                      aria-label="Grid view"
+                      title="Grid view"
+                    >
+                      <LayoutGrid style={{ width: 16, height: 16 }} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`mp-view-btn ${prodView === 'list' ? 'active' : ''}`}
+                      onClick={() => setProdView('list')}
+                      aria-label="List view"
+                      title="List view"
+                    >
+                      <List style={{ width: 16, height: 16 }} />
+                    </button>
+                  </div>
+                  <button type="button" className="mp-add-btn" onClick={openNewProduct}>
+                    <Plus style={{ width: 16, height: 16 }} /> Add product
+                  </button>
+                </div>
+              </div>
+
+              {/* Stock Health Summary Card */}
+              <section className="mp-health-card">
+                <div className="mp-health-main">
+                  <div className="mp-health-top">
+                    <h2 className="mp-health-heading">Stock health</h2>
+                    <span className="mp-mono-tag">{totalCount} products</span>
+                  </div>
+                  <div className="mp-health-bar" aria-label="Stock health breakdown">
+                    {inStockCount > 0 && <div className="mp-bar-seg mp-seg-ok" style={{ flexGrow: inStockCount }} />}
+                    {lowStockCount > 0 && <div className="mp-bar-seg mp-seg-low" style={{ flexGrow: lowStockCount }} />}
+                    {soldOutCount > 0 && <div className="mp-bar-seg mp-seg-out" style={{ flexGrow: soldOutCount }} />}
+                    {totalCount === 0 && <div className="mp-bar-seg mp-seg-empty" style={{ flexGrow: 1 }} />}
+                  </div>
+                  <div className="mp-health-legend">
+                    <span className="mp-legend-item"><span className="mp-dot mp-dot-ok" />In stock <b>{inStockCount}</b></span>
+                    <span className="mp-legend-item"><span className="mp-dot mp-dot-low" />Low <b>{lowStockCount}</b></span>
+                    <span className="mp-legend-item"><span className="mp-dot mp-dot-out" />Sold out <b>{soldOutCount}</b></span>
+                  </div>
+                </div>
+                <div className="mp-health-stat">
+                  <span className="mp-mono-tag">Units on hand</span>
+                  <div className="mp-big-num kv-mono">{totalUnits.toLocaleString()}</div>
+                </div>
+                <div className="mp-health-stat">
+                  <span className="mp-mono-tag">Stock value</span>
+                  <div className="mp-big-num kv-mono">{formatPKR(stockValue)}</div>
+                </div>
+              </section>
+
+              {/* Search + Category Pills */}
+              <div className="mp-toolbar">
+                <div className="mp-search-box">
+                  <Search className="mp-search-icon" />
+                  <input
+                    type="search"
+                    value={prodSearch}
+                    onChange={(e) => setProdSearch(e.target.value)}
+                    placeholder="Search products by name, category, or ID…"
+                  />
+                </div>
+                <div className="mp-cat-pills">
+                  <button
+                    type="button"
+                    className={`mp-cat-pill ${prodCategory === 'all' ? 'active' : ''}`}
+                    onClick={() => setProdCategory('all')}
+                  >
+                    All ({totalCount})
+                  </button>
+                  {categories.map((cat) => {
+                    const count = products.filter((p) => p.category === cat.slug).length;
+                    return (
+                      <button
+                        key={cat.slug}
+                        type="button"
+                        className={`mp-cat-pill ${prodCategory === cat.slug ? 'active' : ''}`}
+                        onClick={() => setProdCategory(cat.slug)}
+                      >
+                        {cat.name} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Products Grid or List */}
+              {filteredProducts.length === 0 ? (
+                <div className="admin-card mp-empty">
+                  <Package style={{ width: 32, height: 32, opacity: 0.4 }} />
+                  <p>No products match your filter.</p>
+                </div>
+              ) : prodView === 'grid' ? (
+                <div className="mp-grid">
+                  {filteredProducts.map((p) => {
+                    const stockNum = Number(p.stock || 0);
+                    const stockBadge = stockNum <= 0
+                      ? { label: 'Sold out', cls: 'out' }
+                      : stockNum <= 5
+                        ? { label: `Low · ${stockNum}`, cls: 'low' }
+                        : { label: `${stockNum} in stock`, cls: 'ok' };
+                    return (
+                      <article key={p.id} className={`mp-card ${!p.isPublished ? 'is-hidden' : ''}`}>
+                        <div className="mp-card-media">
+                          <img src={p.images?.[0] || 'https://picsum.photos/400/300'} alt={p.name} />
+                          <span className={`mp-stock-pill ${stockBadge.cls}`}>{stockBadge.label}</span>
+                          {!p.isPublished && <span className="mp-hidden-pill">Hidden</span>}
+                        </div>
+                        <div className="mp-card-body">
+                          <div className="mp-card-meta">
+                            <span className="mp-cat-tag">{p.category}</span>
+                            <button
+                              type="button"
+                              className={`kv-pub-toggle ${p.isPublished ? 'on' : ''}`}
+                              onClick={() => handleTogglePublish(p)}
+                              role="switch"
+                              aria-checked={p.isPublished}
+                              title={p.isPublished ? 'Visible in store' : 'Hidden from store'}
+                            >
+                              <span className="kv-pub-track"><span className="kv-pub-knob" /></span>
+                            </button>
+                          </div>
+                          <h3 className="mp-card-title" title={p.name}>{p.name}</h3>
+                          <div className="mp-card-foot">
+                            <div className="mp-price-col">
+                              <span className="mp-price kv-mono">{formatPKR(p.price)}</span>
+                              {p.oldPrice ? <span className="mp-old-price kv-mono">{formatPKR(p.oldPrice)}</span> : null}
+                            </div>
+                            <div className="mp-card-actions">
+                              <button
+                                type="button"
+                                className="mp-icon-btn"
+                                onClick={() => setProdModal({ ...p })}
+                                title="Edit product"
+                                aria-label={`Edit ${p.name}`}
+                              >
+                                <Pencil style={{ width: 14, height: 14 }} />
+                              </button>
+                              <button
+                                type="button"
+                                className="mp-icon-btn danger"
+                                onClick={() => handleDeleteProduct(p)}
+                                title="Delete product"
+                                aria-label={`Delete ${p.name}`}
+                              >
+                                <Trash2 style={{ width: 14, height: 14 }} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="admin-card" style={{ padding: 22 }}>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr style={{ textAlign: 'left', fontSize: 11.5, color: 'var(--muted)', borderBottom: '1px solid var(--line)' }}>
+                          <th style={{ padding: 10 }}>Product</th>
+                          <th style={{ padding: 10 }}>Price</th>
+                          <th style={{ padding: 10 }}>Stock</th>
+                          <th style={{ padding: 10 }}>Status</th>
+                          <th style={{ padding: 10 }}>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredProducts.map((p) => (
+                          <tr key={p.id} style={{ borderBottom: '1px solid var(--line)', fontSize: 13.5 }}>
+                            <td style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <img src={p.images?.[0] || 'https://picsum.photos/50/50'} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: 'cover' }} />
+                              <div>
+                                <div style={{ fontWeight: 600 }}>{p.name}</div>
+                                <div style={{ fontSize: 11, color: 'var(--muted)' }}>{p.category}</div>
+                              </div>
+                            </td>
+                            <td style={{ padding: 10 }} className="kv-mono">{formatPKR(p.price)}</td>
+                            <td style={{ padding: 10 }} className="kv-mono">{p.stock}</td>
+                            <td style={{ padding: 10 }}>
+                              <button
+                                type="button"
+                                className={`kv-pub-toggle ${p.isPublished ? 'on' : ''}`}
+                                onClick={() => handleTogglePublish(p)}
+                                role="switch"
+                                aria-checked={p.isPublished}
+                              >
+                                <span className="kv-pub-track"><span className="kv-pub-knob" /></span>
+                                <span className="kv-pub-label">{p.isPublished ? 'Visible' : 'Hidden'}</span>
+                              </button>
+                            </td>
+                            <td style={{ padding: 10 }}>
+                              <div style={{ display: 'flex', gap: 8 }}>
+                                <button type="button" className="kv-btn-outline" style={{ padding: '6px 12px', fontSize: 12 }} onClick={() => setProdModal({ ...p })}>Edit</button>
+                                <button
+                                  type="button"
+                                  className="kv-btn-outline"
+                                  style={{ padding: '6px 10px', color: '#b23a27' }}
+                                  onClick={() => handleDeleteProduct(p)}
+                                >
+                                  <Trash2 style={{ width: 14, height: 14 }} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* CATEGORIES */}
+        {tab === 'categories' && (
+          <div>
+            <h1 className="kv-display" style={{ fontSize: 30, marginBottom: 18 }}>Categories</h1>
+            <div className="admin-card" style={{ padding: 24, marginBottom: 20 }}>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const res = await fetch('/api/products/categories', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name: catName, image: catImg }),
+                  }).then((r) => r.json());
+                  if (res.ok) {
+                    setCatName('');
+                    setCatImg('');
+                    loadTabData('categories');
+                    refreshStoreData();
+                    toast('Category added!', 'success');
+                  } else toast(res.error || 'Failed', 'error');
+                }}
+                style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}
+              >
+                <div className="kv-input-wrap" style={{ flex: 1, minWidth: 180 }}>
+                  <label>Category Name *</label>
+                  <input value={catName} onChange={(e) => setCatName(e.target.value)} required placeholder="e.g. Smart Gadgets" />
+                </div>
+                <div className="kv-input-wrap" style={{ flex: 1, minWidth: 220 }}>
+                  <label>Image URL</label>
+                  <input value={catImg} onChange={(e) => setCatImg(e.target.value)} placeholder="https://..." />
+                </div>
+                <button type="submit" className="kv-btn-dark">Add Category</button>
+              </form>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+              {categories.map((c) => (
+                <div key={c.slug} className="admin-card" style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <div style={{ fontWeight: 700 }}>{c.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>{c.count} products</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="kv-btn-outline"
+                    style={{ padding: '6px 10px', color: '#b23a27' }}
+                    onClick={async () => {
+                      if (!confirm(`Delete category ${c.name}?`)) return;
+                      const res = await fetch('/api/products/categories', {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({ slug: c.slug, action: 'delete' }),
+                      }).then((r) => r.json());
+                      if (res.ok) {
+                        loadTabData('categories');
+                        refreshStoreData();
+                        toast('Category deleted', 'success');
+                      } else toast(res.error || 'Error', 'error');
+                    }}
+                  >
+                    <Trash2 style={{ width: 14, height: 14 }} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ORDERS */}
+        {tab === 'orders' && (
+          <div>
+            <h1 className="kv-display" style={{ fontSize: 30, marginBottom: 18 }}>Orders Management</h1>
+            <div className="kv-filter-pills">
+              {['All', 'Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((s) => (
+                <button key={s} type="button" className={`kv-filter-pill ${orderStatusFilter === s ? 'active' : ''}`} onClick={() => setOrderStatusFilter(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+            <div className="admin-card" style={{ padding: 22, overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ textAlign: 'left', fontSize: 11.5, color: 'var(--muted)', borderBottom: '1px solid var(--line)' }}>
+                    <th style={{ padding: 10 }}>Order ID</th>
+                    <th style={{ padding: 10 }}>Customer</th>
+                    <th style={{ padding: 10 }}>Product</th>
+                    <th style={{ padding: 10 }}>Payment</th>
+                    <th style={{ padding: 10 }}>Total</th>
+                    <th style={{ padding: 10 }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders
+                    .filter((o) => orderStatusFilter === 'All' || o.orderStatus === orderStatusFilter)
+                    .map((o) => (
+                      <tr key={o.orderId} style={{ borderBottom: '1px solid var(--line)', fontSize: 13 }}>
+                        <td style={{ padding: 10 }} className="kv-mono">{o.orderId}</td>
+                        <td style={{ padding: 10 }}>
+                          <strong>{o.customerName}</strong><br />
+                          <span>{o.customerPhone} · {o.customerCity}</span><br />
+                          <small style={{ color: 'var(--muted)' }}>{o.customerAddress}</small>
+                        </td>
+                        <td style={{ padding: 10 }}>
+                          {Array.isArray(o.items) && o.items.length > 0 ? (
+                            <div style={{ display: 'grid', gap: 4 }}>
+                              {o.items.map((it, idx) => (
+                                <div key={idx}>
+                                  {it.productName} × {it.quantity} <span className="kv-mono" style={{ fontSize: 11.5, color: 'var(--muted)' }}>({formatPKR(it.productTotal)})</span>
+                                </div>
+                              ))}
+                              <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Shipping: {formatPKR(o.shipping)}</div>
+                            </div>
+                          ) : (
+                            `${o.productName} × ${o.quantity}`
+                          )}
+                        </td>
+                        <td style={{ padding: 10 }}>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              padding: '3px 10px',
+                              borderRadius: 999,
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                              whiteSpace: 'nowrap',
+                              background: o.paymentMethod === 'cod' ? 'rgba(180, 83, 9, 0.12)' : 'rgba(35, 120, 75, 0.12)',
+                              color: o.paymentMethod === 'cod' ? '#b45309' : '#23784b',
+                            }}
+                          >
+                            {o.paymentMethod === 'cod' ? `COD${o.codFee ? ` (+${formatPKR(o.codFee)})` : ' (+6%)'}` : 'Advance'}
+                          </span>
+                        </td>
+                        <td style={{ padding: 10 }} className="kv-mono">{formatPKR(o.grandTotal)}</td>
+                        <td style={{ padding: 10 }}>
+                          <select
+                            value={o.orderStatus}
+                            onChange={async (e) => {
+                              const status = e.target.value;
+                              const res = await fetch(`/api/orders/${o.orderId}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                credentials: 'include',
+                                body: JSON.stringify({ status }),
+                              }).then((r) => r.json());
+                              if (res.ok) {
+                                setOrders((prev) => prev.map((x) => (x.orderId === o.orderId ? { ...x, orderStatus: status } : x)));
+                                toast(`Order ${o.orderId} updated to ${status}`, 'success');
+                              }
+                            }}
+                            style={{ padding: '6px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--paper)' }}
+                          >
+                            {['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((st) => (
+                              <option key={st} value={st}>{st}</option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* REVIEWS */}
+        {tab === 'reviews' && (
+          <div>
+            <h1 className="kv-display" style={{ fontSize: 30, marginBottom: 18 }}>Customer Reviews</h1>
+            <div style={{ display: 'grid', gap: 14 }}>
+              {reviews.map((r) => (
+                <div key={r._id} className="admin-card" style={{ padding: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                  <div style={{ flex: 1, minWidth: 220 }}>
+                    <strong>{r.name}</strong> · <span style={{ color: '#d4922a' }}>{'★'.repeat(r.rating)}</span> · <small style={{ color: 'var(--muted)' }}>{r.productSlug} ({r.status})</small>
+                    <p style={{ margin: '6px 0 0', fontSize: 13.5, color: 'var(--ink-2)' }}>{r.text}</p>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className="kv-btn-dark"
+                      style={{ padding: '7px 14px', fontSize: 12 }}
+                      onClick={async () => {
+                        const res = await fetch(`/api/reviews/${r._id}`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({ status: 'approved' }),
+                        }).then((res) => res.json());
+                        if (res.ok) {
+                          setReviews((prev) => prev.map((x) => (x._id === r._id ? { ...x, status: 'approved' } : x)));
+                          refreshStoreData();
+                          toast('Review approved!', 'success');
+                        }
+                      }}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ padding: '7px 12px', fontSize: 12, color: '#b23a27' }}
+                      onClick={async () => {
+                        const res = await fetch(`/api/reviews/${r._id}`, { method: 'DELETE', credentials: 'include' }).then((res) => res.json());
+                        if (res.ok) {
+                          setReviews((prev) => prev.filter((x) => x._id !== r._id));
+                          toast('Review deleted', 'success');
+                        }
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* COLORS & THEME STUDIO */}
+        {tab === 'colors' && (
+          <div>
+            <h1 className="kv-display" style={{ fontSize: 30, marginBottom: 18 }}>Colors &amp; Theme Studio</h1>
+            <div className="admin-card" style={{ padding: 28, marginBottom: 20 }}>
+              <h3 style={{ margin: '0 0 8px' }}>Hero Slideshow Card Background</h3>
+              <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 18 }}>Pick any color or make the Hero Slideshow Card background 100% transparent.</p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 20, alignItems: 'center' }}>
+                <div style={{ display: 'grid', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <input
+                      type="color"
+                      value={themeCfg.heroCardBg}
+                      onChange={(e) => {
+                        const next = { ...themeCfg, heroCardBg: e.target.value, heroCardTransparent: false };
+                        setThemeCfg(next);
+                        applyThemeVars(next);
+                      }}
+                      style={{ width: 44, height: 40, borderRadius: 10, border: '1px solid var(--line)' }}
+                    />
+                    <input
+                      type="text"
+                      value={themeCfg.heroCardBg}
+                      onChange={(e) => {
+                        const next = { ...themeCfg, heroCardBg: e.target.value, heroCardTransparent: false };
+                        setThemeCfg(next);
+                        if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) applyThemeVars(next);
+                      }}
+                      className="kv-mono"
+                      style={{ padding: '8px 12px', borderRadius: 12, border: '1px solid var(--line)', width: 110 }}
+                    />
+                  </div>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', fontWeight: 600 }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(themeCfg.heroCardTransparent)}
+                      onChange={(e) => {
+                        const next = { ...themeCfg, heroCardTransparent: e.target.checked };
+                        setThemeCfg(next);
+                        applyThemeVars(next);
+                      }}
+                      style={{ width: 18, height: 18 }}
+                    />
+                    <span>Make Hero Card Background Transparent</span>
+                  </label>
+                </div>
+
+                <div
+                  style={{
+                    height: 150,
+                    borderRadius: 22,
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: themeCfg.heroCardTransparent ? 'transparent' : themeCfg.heroCardBg,
+                    border: themeCfg.heroCardTransparent ? '1.5px dashed var(--line-2)' : 'none',
+                    boxShadow: themeCfg.heroCardTransparent ? 'none' : 'var(--sh-tile)',
+                  }}
+                >
+                  <span className="kv-mono" style={{ fontSize: 12 }}>{themeCfg.heroCardTransparent ? 'Transparent' : themeCfg.heroCardBg}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-card" style={{ padding: 28, marginBottom: 20 }}>
+              <h3 style={{ margin: '0 0 16px' }}>Overall Website Colors</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+                {[
+                  { key: 'paper', label: 'Page Canvas (--paper)' },
+                  { key: 'surface', label: 'Card Surface (--surface)' },
+                  { key: 'accent', label: 'Primary Accent (--accent)' },
+                  { key: 'ink', label: 'Text & Dark Buttons (--ink)' },
+                  { key: 'toneSand', label: 'Pastel Sand' },
+                  { key: 'toneSage', label: 'Pastel Sage' },
+                  { key: 'toneButter', label: 'Pastel Butter' },
+                  { key: 'toneBlush', label: 'Pastel Blush' },
+                  { key: 'toneSky', label: 'Pastel Sky' },
+                ].map((c) => (
+                  <div key={c.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)' }}>
+                    <span style={{ fontSize: 13, fontWeight: 600 }}>{c.label}</span>
+                    <input
+                      type="color"
+                      value={themeCfg[c.key] || '#ffffff'}
+                      onChange={(e) => {
+                        const next = { ...themeCfg, [c.key]: e.target.value };
+                        setThemeCfg(next);
+                        applyThemeVars(next);
+                      }}
+                      style={{ width: 38, height: 34, borderRadius: 8, border: '1px solid var(--line)' }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="kv-btn-dark"
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/settings', {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({
+                        primaryColor: themeCfg.accent,
+                        secondaryColor: themeCfg.ink,
+                        themeColors: themeCfg,
+                      }),
+                    }).then((r) => r.json());
+                    if (res.ok) {
+                      if (res.settings) setSettings(res.settings);
+                      applyThemeVars(themeCfg);
+                      await refreshStoreData();
+                      toast('Colors saved permanently to MongoDB!', 'success');
+                    } else {
+                      toast(res.error || 'Failed to save colors', 'error');
+                    }
+                  } catch {
+                    toast('Network error while saving colors', 'error');
+                  }
+                }}
+              >
+                <Check style={{ width: 16, height: 16 }} /> Save &amp; Apply All Colors
+              </button>
+              <button
+                type="button"
+                className="kv-btn-outline"
+                onClick={() => {
+                  setThemeCfg(DEFAULT_THEME);
+                  applyThemeVars(DEFAULT_THEME);
+                  toast('Preview reset to defaults — click Save to persist.', 'success');
+                }}
+              >
+                <RotateCcw style={{ width: 15, height: 15 }} /> Reset Default
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* WEBSITE SETTINGS */}
+        {tab === 'settings' && (
+          <div>
+            <h1 className="kv-display" style={{ fontSize: 30, marginBottom: 18 }}>Website Settings</h1>
+            <form
+              className="admin-card"
+              style={{ padding: 28, display: 'grid', gap: 16 }}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch('/api/settings', {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify(settings),
+                }).then((r) => r.json());
+                if (res.ok) {
+                  refreshStoreData();
+                  toast('Website settings saved!', 'success');
+                }
+              }}
+            >
+              <div className="kv-field-grid">
+                <div className="kv-input-wrap">
+                  <label>Website Name</label>
+                  <input value={settings.websiteName || ''} onChange={(e) => setSettings({ ...settings, websiteName: e.target.value })} />
+                </div>
+                <div className="kv-input-wrap">
+                  <label>Flat Shipping Rate (Rs.)</label>
+                  <input type="number" value={settings.shippingRate ?? 250} onChange={(e) => setSettings({ ...settings, shippingRate: Number(e.target.value) })} />
+                </div>
+                <div className="kv-input-wrap">
+                  <label>COD Fee (%)</label>
+                  <input type="number" min="0" max="50" step="0.5" value={settings.codFeePercent ?? 6} onChange={(e) => setSettings({ ...settings, codFeePercent: Number(e.target.value) })} />
+                </div>
+                <div className="kv-input-wrap" style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 22 }}>
+                  <input
+                    id="cod-enabled"
+                    type="checkbox"
+                    checked={settings.codEnabled !== false}
+                    onChange={(e) => setSettings({ ...settings, codEnabled: e.target.checked })}
+                    style={{ width: 18, height: 18 }}
+                  />
+                  <label htmlFor="cod-enabled" style={{ margin: 0, cursor: 'pointer' }}>Enable Cash on Delivery (COD)</label>
+                </div>
+                <div className="kv-input-wrap">
+                  <label>WhatsApp Display Number</label>
+                  <input value={settings.whatsappNumber || ''} onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })} />
+                </div>
+                <div className="kv-input-wrap">
+                  <label>WhatsApp Intl (923...)</label>
+                  <input value={settings.whatsappIntl || ''} onChange={(e) => setSettings({ ...settings, whatsappIntl: e.target.value })} />
+                </div>
+                <div className="kv-input-wrap" style={{ gridColumn: '1 / -1' }}>
+                  <label>Hero Headline</label>
+                  <input value={settings.heroTitle || ''} onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })} />
+                </div>
+                <div className="kv-input-wrap" style={{ gridColumn: '1 / -1' }}>
+                  <label>Hero Subtitle</label>
+                  <textarea rows={2} value={settings.heroSubtitle || ''} onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })} />
+                </div>
+                <div className="kv-input-wrap">
+                  <label>Hero Slideshow Interval (seconds)</label>
+                  <input type="number" min="1" max="30" value={settings.heroInterval ?? 3} onChange={(e) => setSettings({ ...settings, heroInterval: Number(e.target.value) })} />
+                </div>
+              </div>
+
+              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 18, marginTop: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: 16 }}>Homepage Hero Slideshow Banners</h3>
+                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>Ye wohi pictures hain jo homepage par right side Featured Pick slideshow mein ghoomti hain.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="kv-btn-outline"
+                    style={{ padding: '7px 14px', fontSize: 12.5 }}
+                    onClick={() => setSettings({
+                      ...settings,
+                      heroBanners: [...(settings.heroBanners || []), { image: '', link: '/shop', productSlug: products[0]?.slug || '' }],
+                    })}
+                  >
+                    <Plus style={{ width: 14, height: 14 }} /> Add Hero Banner
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gap: 12 }}>
+                  {(settings.heroBanners || []).length === 0 ? (
+                    <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>No custom hero banners yet. Add one above or featured products will be shown automatically.</p>
+                  ) : (
+                    (settings.heroBanners || []).map((b, idx) => {
+                      const banners = [...(settings.heroBanners || [])];
+                      const moveBanner = (dir) => {
+                        const target = idx + dir;
+                        if (target < 0 || target >= banners.length) return;
+                        [banners[idx], banners[target]] = [banners[target], banners[idx]];
+                        setSettings({ ...settings, heroBanners: banners });
+                      };
+                      const updateBanner = (patch) => {
+                        banners[idx] = { ...banners[idx], ...patch };
+                        setSettings({ ...settings, heroBanners: banners });
+                      };
+                      const removeBanner = () => {
+                        setSettings({ ...settings, heroBanners: banners.filter((_, i) => i !== idx) });
+                      };
+                      return (
+                        <div key={idx} style={{ display: 'grid', gridTemplateColumns: '84px 1fr auto', gap: 12, alignItems: 'center', padding: 12, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)' }}>
+                          <div style={{ width: 84, height: 64, borderRadius: 10, overflow: 'hidden', background: 'var(--surface)', border: '1px solid var(--line)', display: 'grid', placeItems: 'center' }}>
+                            {b.image ? <img src={b.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 11, color: 'var(--muted)' }}>No img</span>}
+                          </div>
+                          <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                              <select
+                                value={b.productSlug || ''}
+                                onChange={(e) => {
+                                  const slug = e.target.value;
+                                  updateBanner({ productSlug: slug, link: slug ? `/product/${slug}` : '/shop' });
+                                }}
+                                style={{ flex: 1, minWidth: 180, padding: '7px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 12.5 }}
+                              >
+                                <option value="">-- Link to Product (Optional) --</option>
+                                {products.map((p) => (
+                                  <option key={p.id} value={p.slug}>{p.name}</option>
+                                ))}
+                              </select>
+                              <label className="kv-btn-outline" style={{ padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}>
+                                <Upload style={{ width: 13, height: 13 }} /> Upload
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  style={{ display: 'none' }}
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    try {
+                                      const url = await handleUploadImage(file);
+                                      updateBanner({ image: url });
+                                      toast('Banner image uploaded!', 'success');
+                                    } catch (err) {
+                                      toast(err.message, 'error');
+                                    }
+                                  }}
+                                />
+                              </label>
+                            </div>
+                            <input
+                              value={b.image || ''}
+                              onChange={(e) => updateBanner({ image: e.target.value })}
+                              placeholder="Banner Image URL (https://...)"
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 12 }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '4px 8px', fontSize: 11 }} disabled={idx === 0} onClick={() => moveBanner(-1)} title="Move Up">↑</button>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '4px 8px', fontSize: 11 }} disabled={idx === banners.length - 1} onClick={() => moveBanner(1)} title="Move Down">↓</button>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '4px 8px', fontSize: 11, color: '#b23a27' }} onClick={removeBanner} title="Delete Banner">×</button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              <button type="submit" className="kv-btn-dark" style={{ width: 'fit-content' }}>
+                <Check style={{ width: 16, height: 16 }} /> Save Website Settings
+              </button>
+            </form>
+          </div>
+        )}
+      </main>
+
+      {/* ADD / EDIT PRODUCT MODAL */}
+      {prodModal && (
+        <div className="admin-modal-overlay show" onClick={() => setProdModal(null)} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto', padding: 28 }}>
+            <h2 className="kv-display" style={{ fontSize: 24, margin: '0 0 18px' }}>{prodModal.id ? 'Edit Product' : 'Add Product'}</h2>
+            <form
+              style={{ display: 'grid', gap: 14 }}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const isEdit = Boolean(prodModal.id);
+                const url = isEdit ? `/api/products/admin/${prodModal.id}` : '/api/products';
+                const method = isEdit ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                  method,
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify(prodModal),
+                }).then((r) => r.json());
+                if (res.ok) {
+                  setProdModal(null);
+                  loadTabData('products');
+                  refreshStoreData();
+                  toast(isEdit ? 'Product updated!' : 'Product created!', 'success');
+                } else {
+                  toast(res.error || 'Failed to save product', 'error');
+                }
+              }}
+            >
+              <div className="kv-field-grid">
+                <div className="kv-input-wrap">
+                  <label>Product Name *</label>
+                  <input value={prodModal.name} onChange={(e) => setProdModal({ ...prodModal, name: e.target.value })} required />
+                </div>
+                <div className="kv-input-wrap">
+                  <label>Category *</label>
+                  <select value={prodModal.category} onChange={(e) => setProdModal({ ...prodModal, category: e.target.value })} style={{ width: '100%', padding: '11px 14px', borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)' }}>
+                    {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                  </select>
+                </div>
+                <div className="kv-input-wrap">
+                  <label>Price (Rs.) *</label>
+                  <input type="number" min="0" value={prodModal.price} onChange={(e) => setProdModal({ ...prodModal, price: Number(e.target.value) })} required />
+                </div>
+                <div className="kv-input-wrap">
+                  <label>Stock *</label>
+                  <input type="number" min="0" value={prodModal.stock} onChange={(e) => setProdModal({ ...prodModal, stock: Number(e.target.value) })} required />
+                </div>
+              </div>
+
+              <div className="kv-input-wrap">
+                <label>Short Description</label>
+                <input value={prodModal.shortDescription || ''} onChange={(e) => setProdModal({ ...prodModal, shortDescription: e.target.value })} />
+              </div>
+
+              <div className="kv-input-wrap">
+                <label>Full Description</label>
+                <textarea rows={3} value={prodModal.description || ''} onChange={(e) => setProdModal({ ...prodModal, description: e.target.value })} />
+              </div>
+
+              <div className="kv-input-wrap">
+                <label>Product Images ({(prodModal.images || []).length}) — Drag/Move Main Photo First</label>
+                {(prodModal.images || []).length > 0 && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: 10, marginBottom: 10 }}>
+                    {(prodModal.images || []).map((imgUrl, idx) => {
+                      const imgs = [...(prodModal.images || [])];
+                      const moveImg = (dir) => {
+                        const target = idx + dir;
+                        if (target < 0 || target >= imgs.length) return;
+                        [imgs[idx], imgs[target]] = [imgs[target], imgs[idx]];
+                        setProdModal({ ...prodModal, images: imgs });
+                      };
+                      const removeImg = () => {
+                        setProdModal({ ...prodModal, images: imgs.filter((_, i) => i !== idx) });
+                      };
+                      return (
+                        <div key={`${imgUrl}-${idx}`} style={{ position: 'relative', borderRadius: 12, border: idx === 0 ? '2px solid var(--accent)' : '1px solid var(--line)', background: 'var(--paper)', padding: 6, display: 'grid', gap: 6 }}>
+                          {idx === 0 && (
+                            <span style={{ position: 'absolute', top: 4, left: 4, background: 'var(--accent)', color: '#fff', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 999 }}>Main</span>
+                          )}
+                          <img src={imgUrl} alt="" style={{ width: '100%', height: 78, objectFit: 'contain', borderRadius: 8, background: 'var(--surface)' }} />
+                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 4 }}>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '2px 6px', fontSize: 11 }} disabled={idx === 0} onClick={() => moveImg(-1)} title="Move Left">←</button>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '2px 6px', fontSize: 11 }} disabled={idx === imgs.length - 1} onClick={() => moveImg(1)} title="Move Right">→</button>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '2px 6px', fontSize: 11, color: '#b23a27' }} onClick={removeImg} title="Delete Image">×</button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <input
+                  value={(prodModal.images || []).join(', ')}
+                  onChange={(e) => setProdModal({ ...prodModal, images: e.target.value.split(',').map((u) => u.trim()).filter(Boolean) })}
+                  placeholder="https://..."
+                />
+                <label className="kv-btn-outline" style={{ marginTop: 8, width: 'fit-content', padding: '7px 14px', fontSize: 12, cursor: 'pointer' }}>
+                  <Upload style={{ width: 14, height: 14 }} /> Upload Image to Cloudinary
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const url = await handleUploadImage(file);
+                        setProdModal({ ...prodModal, images: [...(prodModal.images || []), url] });
+                        toast('Image uploaded!', 'success');
+                      } catch (err) {
+                        toast(err.message, 'error');
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', gap: 18 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                  <input type="checkbox" checked={prodModal.isPublished !== false} onChange={(e) => setProdModal({ ...prodModal, isPublished: e.target.checked })} /> Published
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                  <input type="checkbox" checked={Boolean(prodModal.featured)} onChange={(e) => setProdModal({ ...prodModal, featured: e.target.checked })} /> Featured on Home
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+                <button type="button" className="kv-btn-outline" onClick={() => setProdModal(null)}>Cancel</button>
+                <button type="submit" className="kv-btn-dark">Save Product</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
