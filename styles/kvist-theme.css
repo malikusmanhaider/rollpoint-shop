@@ -2268,6 +2268,10 @@ body.is-admin-route .admin-sidebar-foot .btn {
 }
 
 /* Swipeable Big Gallery & Single-Line +N Thumbnails */
+.kv-pdp-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
 .kv-pdp-gallery-wrap {
   position: relative;
   width: 100%;
