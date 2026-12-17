@@ -268,7 +268,8 @@ export function ProductDetailClient({ product, related = [] }) {
                         className={`kv-var-pill ${varIdx === idx ? 'active' : ''}`}
                         onClick={() => handleSelectVar(idx)}
                       >
-                        {v.name}
+                        {v.image && <img src={v.image} alt={v.name} className="kv-var-thumb" />}
+                        <span>{v.name}</span>
                       </button>
                     ))}
                   </div>

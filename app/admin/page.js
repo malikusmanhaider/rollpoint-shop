@@ -1218,6 +1218,89 @@ export default function AdminPage() {
                 </label>
               </div>
 
+              <div className="kv-input-wrap" style={{ borderTop: '1px solid var(--line)', paddingTop: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <label style={{ margin: 0 }}>Variations ({(prodModal.variations || []).length})</label>
+                  <button
+                    type="button"
+                    className="kv-btn-outline"
+                    style={{ padding: '5px 12px', fontSize: 12 }}
+                    onClick={() => setProdModal({
+                      ...prodModal,
+                      variations: [...(prodModal.variations || []), { name: '', price: prodModal.price || 0, image: '' }],
+                    })}
+                  >
+                    + Add Variation
+                  </button>
+                </div>
+                <input
+                  value={prodModal.variationTitle || ''}
+                  onChange={(e) => setProdModal({ ...prodModal, variationTitle: e.target.value })}
+                  placeholder="Variation Title (e.g. Color, Size, Options)"
+                  style={{ marginBottom: 10 }}
+                />
+                {(prodModal.variations || []).map((v, vIdx) => {
+                  const vars = [...(prodModal.variations || [])];
+                  const updateVar = (patch) => {
+                    vars[vIdx] = { ...vars[vIdx], ...patch };
+                    setProdModal({ ...prodModal, variations: vars });
+                  };
+                  const removeVar = () => {
+                    setProdModal({ ...prodModal, variations: vars.filter((_, i) => i !== vIdx) });
+                  };
+                  return (
+                    <div key={vIdx} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 90px auto', gap: 8, alignItems: 'center', marginBottom: 8, padding: 8, borderRadius: 12, background: 'var(--paper)', border: '1px solid var(--line)' }}>
+                      <label style={{ cursor: 'pointer', position: 'relative', width: 38, height: 38, borderRadius: 8, border: '1px dashed var(--line-2)', display: 'grid', placeItems: 'center', overflow: 'hidden', background: 'var(--surface)' }} title="Upload variation image">
+                        {v.image ? (
+                          <img src={v.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          <Upload style={{ width: 14, height: 14, color: 'var(--muted)' }} />
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          style={{ display: 'none' }}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              const url = await handleUploadImage(file);
+                              updateVar({ image: url });
+                              toast('Variation image uploaded!', 'success');
+                            } catch (err) {
+                              toast(err.message, 'error');
+                            }
+                          }}
+                        />
+                      </label>
+                      <div style={{ display: 'grid', gap: 4 }}>
+                        <input
+                          value={v.name || ''}
+                          onChange={(e) => updateVar({ name: e.target.value })}
+                          placeholder="Name (e.g. Pink)"
+                          style={{ padding: '6px 10px', fontSize: 12.5 }}
+                        />
+                        <input
+                          value={v.image || ''}
+                          onChange={(e) => updateVar({ image: e.target.value })}
+                          placeholder="Image URL (optional)"
+                          style={{ padding: '5px 10px', fontSize: 11.5 }}
+                        />
+                      </div>
+                      <input
+                        type="number"
+                        min="0"
+                        value={v.price ?? ''}
+                        onChange={(e) => updateVar({ price: e.target.value === '' ? undefined : Number(e.target.value) })}
+                        placeholder="Price"
+                        style={{ padding: '6px 8px', fontSize: 12.5 }}
+                      />
+                      <button type="button" className="kv-btn-outline" style={{ padding: '6px 10px', fontSize: 12, color: '#b23a27' }} onClick={removeVar} title="Remove Variation">×</button>
+                    </div>
+                  );
+                })}
+              </div>
+
               <div style={{ display: 'flex', gap: 18 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
                   <input type="checkbox" checked={prodModal.isPublished !== false} onChange={(e) => setProdModal({ ...prodModal, isPublished: e.target.checked })} /> Published
