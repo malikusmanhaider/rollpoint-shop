@@ -1390,31 +1390,37 @@ export default function AdminPage() {
                 {(Array.isArray(orderModal.items) && orderModal.items.length > 0
                   ? orderModal.items
                   : [{
-                      productName: orderModal.productName,
-                      productPrice: orderModal.productPrice,
-                      quantity: orderModal.quantity,
-                      productTotal: orderModal.productTotal,
+                      productName: orderModal.productName || orderModal.name || 'Product',
+                      productPrice: orderModal.productPrice ?? orderModal.price ?? orderModal.productTotal ?? 0,
+                      quantity: orderModal.quantity ?? orderModal.qty ?? 1,
+                      productTotal: orderModal.productTotal ?? 0,
                       selectedVariation: orderModal.selectedVariation,
                     }]
-                ).map((it, idx) => (
-                  <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                      {it.selectedVariation?.image && (
-                        <img src={it.selectedVariation.image} alt="" style={{ width: 38, height: 38, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
-                      )}
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: 13.5 }}>{it.productName}</div>
-                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                          {it.selectedVariation?.name ? `Option: ${it.selectedVariation.name} · ` : ''}
-                          {formatPKR(it.productPrice)} × {it.quantity}
+                ).map((it, idx) => {
+                  const itemName = it.productName || it.name || orderModal.productName || 'Product';
+                  const itemQty = it.quantity ?? it.qty ?? orderModal.quantity ?? 1;
+                  const itemTotal = it.productTotal ?? it.total ?? (it.productPrice ? it.productPrice * itemQty : orderModal.productTotal) ?? 0;
+                  const itemPrice = it.productPrice ?? it.price ?? (itemQty > 0 ? Math.round(itemTotal / itemQty) : itemTotal) ?? 0;
+                  return (
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                        {it.selectedVariation?.image && (
+                          <img src={it.selectedVariation.image} alt="" style={{ width: 38, height: 38, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
+                        )}
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600, fontSize: 13.5 }}>{itemName}</div>
+                          <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                            {it.selectedVariation?.name ? `Option: ${it.selectedVariation.name} · ` : ''}
+                            {formatPKR(itemPrice)} × {itemQty}
+                          </div>
                         </div>
                       </div>
+                      <div className="kv-mono" style={{ fontWeight: 700, fontSize: 13.5, flexShrink: 0 }}>
+                        {formatPKR(itemTotal)}
+                      </div>
                     </div>
-                    <div className="kv-mono" style={{ fontWeight: 700, fontSize: 13.5, flexShrink: 0 }}>
-                      {formatPKR(it.productTotal)}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
