@@ -35,6 +35,7 @@ export default function AdminPage() {
   const [prodView, setProdView] = useState('grid');
   const [prodCategory, setProdCategory] = useState('all');
   const [prodModal, setProdModal] = useState(null); // null or product object
+  const [orderModal, setOrderModal] = useState(null); // null or order object
   const [catName, setCatName] = useState('');
   const [catImg, setCatImg] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('All');
@@ -661,13 +662,18 @@ export default function AdminPage() {
                     <th style={{ padding: 10 }}>Payment</th>
                     <th style={{ padding: 10 }}>Total</th>
                     <th style={{ padding: 10 }}>Status</th>
+                    <th style={{ padding: 10 }}>Details</th>
                   </tr>
                 </thead>
                 <tbody>
                   {orders
                     .filter((o) => orderStatusFilter === 'All' || o.orderStatus === orderStatusFilter)
                     .map((o) => (
-                      <tr key={o.orderId} style={{ borderBottom: '1px solid var(--line)', fontSize: 13 }}>
+                      <tr
+                        key={o.orderId}
+                        onClick={() => setOrderModal(o)}
+                        style={{ borderBottom: '1px solid var(--line)', fontSize: 13, cursor: 'pointer' }}
+                      >
                         <td style={{ padding: 10 }} className="kv-mono">{o.orderId}</td>
                         <td style={{ padding: 10 }}>
                           <strong>{o.customerName}</strong><br />
@@ -705,7 +711,7 @@ export default function AdminPage() {
                           </span>
                         </td>
                         <td style={{ padding: 10 }} className="kv-mono">{formatPKR(o.grandTotal)}</td>
-                        <td style={{ padding: 10 }}>
+                        <td style={{ padding: 10 }} onClick={(e) => e.stopPropagation()}>
                           <select
                             value={o.orderStatus}
                             onChange={async (e) => {
@@ -727,6 +733,11 @@ export default function AdminPage() {
                               <option key={st} value={st}>{st}</option>
                             ))}
                           </select>
+                        </td>
+                        <td style={{ padding: 10 }}>
+                          <button type="button" className="kv-btn-outline" style={{ padding: '5px 12px', fontSize: 12 }} onClick={(e) => { e.stopPropagation(); setOrderModal(o); }}>
+                            View
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -1315,6 +1326,129 @@ export default function AdminPage() {
                 <button type="submit" className="kv-btn-dark">Save Product</button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ORDER DETAILS MODAL */}
+      {orderModal && (
+        <div className="admin-modal-overlay show" onClick={() => setOrderModal(null)} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 620, maxHeight: '90vh', overflowY: 'auto', padding: 26 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
+              <div>
+                <p className="kv-kicker" style={{ margin: 0 }}>Order Details</p>
+                <h2 className="kv-display kv-mono" style={{ fontSize: 22, margin: '4px 0 2px' }}>{orderModal.orderId}</h2>
+                {orderModal.createdAt && (
+                  <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>
+                    {new Date(orderModal.createdAt).toLocaleString()}
+                  </p>
+                )}
+              </div>
+              <select
+                value={orderModal.orderStatus}
+                onChange={async (e) => {
+                  const status = e.target.value;
+                  const res = await fetch(`/api/orders/${orderModal.orderId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ status }),
+                  }).then((r) => r.json());
+                  if (res.ok) {
+                    setOrderModal({ ...orderModal, orderStatus: status });
+                    setOrders((prev) => prev.map((x) => (x.orderId === orderModal.orderId ? { ...x, orderStatus: status } : x)));
+                    toast(`Order ${orderModal.orderId} updated to ${status}`, 'success');
+                  }
+                }}
+                style={{ padding: '7px 12px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--paper)', fontWeight: 600 }}
+              >
+                {['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Customer Info */}
+            <div style={{ padding: 14, borderRadius: 14, background: 'var(--paper)', border: '1px solid var(--line)', marginBottom: 14, display: 'grid', gap: 6, fontSize: 13 }}>
+              <div style={{ fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--muted)' }}>Customer Information</div>
+              <div><strong>Name:</strong> {orderModal.customerName}</div>
+              <div><strong>Phone:</strong> <a href={`tel:${orderModal.customerPhone}`} style={{ color: 'var(--accent)', fontWeight: 600 }}>{orderModal.customerPhone}</a></div>
+              {orderModal.customerEmail && <div><strong>Email:</strong> {orderModal.customerEmail}</div>}
+              <div><strong>City:</strong> {orderModal.customerCity}</div>
+              <div><strong>Address:</strong> {orderModal.customerAddress}</div>
+              {orderModal.customerNotes && (
+                <div style={{ marginTop: 4, padding: '8px 10px', borderRadius: 8, background: 'var(--surface)', border: '1px dashed var(--line-2)' }}>
+                  <strong>Notes:</strong> {orderModal.customerNotes}
+                </div>
+              )}
+            </div>
+
+            {/* Order Items */}
+            <div style={{ padding: 14, borderRadius: 14, background: 'var(--paper)', border: '1px solid var(--line)', marginBottom: 14 }}>
+              <div style={{ fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--muted)', marginBottom: 10 }}>Items Ordered</div>
+              <div style={{ display: 'grid', gap: 8 }}>
+                {(Array.isArray(orderModal.items) && orderModal.items.length > 0
+                  ? orderModal.items
+                  : [{
+                      productName: orderModal.productName,
+                      productPrice: orderModal.productPrice,
+                      quantity: orderModal.quantity,
+                      productTotal: orderModal.productTotal,
+                      selectedVariation: orderModal.selectedVariation,
+                    }]
+                ).map((it, idx) => (
+                  <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                      {it.selectedVariation?.image && (
+                        <img src={it.selectedVariation.image} alt="" style={{ width: 38, height: 38, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
+                      )}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 600, fontSize: 13.5 }}>{it.productName}</div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                          {it.selectedVariation?.name ? `Option: ${it.selectedVariation.name} · ` : ''}
+                          {formatPKR(it.productPrice)} × {it.quantity}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="kv-mono" style={{ fontWeight: 700, fontSize: 13.5, flexShrink: 0 }}>
+                      {formatPKR(it.productTotal)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Payment & Totals */}
+            <div style={{ padding: 14, borderRadius: 14, background: 'var(--paper)', border: '1px solid var(--line)', display: 'grid', gap: 6, fontSize: 13 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--muted)' }}>Payment Method</span>
+                <strong style={{ color: orderModal.paymentMethod === 'cod' ? '#b45309' : '#23784b' }}>
+                  {orderModal.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Advance Payment'}
+                </strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--muted)' }}>Items Subtotal</span>
+                <span className="kv-mono">{formatPKR(orderModal.productTotal)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--muted)' }}>Shipping</span>
+                <span className="kv-mono">{formatPKR(orderModal.shipping)}</span>
+              </div>
+              {Number(orderModal.codFee) > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--muted)' }}>COD Fee (6%)</span>
+                  <span className="kv-mono">{formatPKR(orderModal.codFee)}</span>
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--line)', paddingTop: 8, marginTop: 4, fontSize: 15, fontWeight: 700 }}>
+                <span>Grand Total</span>
+                <span className="kv-mono">{formatPKR(orderModal.grandTotal)}</span>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
+              <button type="button" className="kv-btn-dark" onClick={() => setOrderModal(null)}>Close</button>
+            </div>
           </div>
         </div>
       )}
