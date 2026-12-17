@@ -2271,6 +2271,14 @@ body.is-admin-route .admin-sidebar-foot .btn {
 .kv-pdp-grid > * {
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
+}
+.kv-pdp-info-col,
+.kv-pdp-box {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 .kv-pdp-gallery-wrap {
   position: relative;
@@ -2283,6 +2291,8 @@ body.is-admin-route .admin-sidebar-foot .btn {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
   width: 100% !important;
   overflow-x: auto !important;
   scroll-snap-type: x mandatory;
