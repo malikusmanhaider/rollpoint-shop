@@ -1,8 +1,21 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Privacy Policy — Rolls Point',
-  description: 'How Rolls Point collects, uses, and protects your order information.',
+  title: 'Privacy Policy | RollsPoint',
+  description: 'How RollsPoint collects, uses, and protects your order information.',
+  openGraph: {
+    type: 'website',
+    url: '/privacy-policy',
+    title: 'Privacy Policy | RollsPoint',
+    description: 'How RollsPoint collects, uses, and protects your order information.',
+    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint Privacy Policy' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Privacy Policy | RollsPoint',
+    description: 'How RollsPoint collects, uses, and protects your order information.',
+    images: ['/rolls-point-preview.jpg?v=4'],
+  },
 };
 
 export default function PrivacyPolicyPage() {

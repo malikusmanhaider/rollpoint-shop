@@ -1,8 +1,21 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Terms & Conditions — Rolls Point',
-  description: 'Terms and conditions for ordering from Rolls Point Pakistan.',
+  title: 'Terms & Conditions | RollsPoint',
+  description: 'Terms and conditions for ordering from RollsPoint Pakistan.',
+  openGraph: {
+    type: 'website',
+    url: '/terms',
+    title: 'Terms & Conditions | RollsPoint',
+    description: 'Terms and conditions for ordering from RollsPoint Pakistan.',
+    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint Terms & Conditions' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms & Conditions | RollsPoint',
+    description: 'Terms and conditions for ordering from RollsPoint Pakistan.',
+    images: ['/rolls-point-preview.jpg?v=4'],
+  },
 };
 
 export default function TermsPage() {

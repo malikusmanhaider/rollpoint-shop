@@ -24,6 +24,7 @@ export async function generateMetadata({ params }) {
       description,
       openGraph: {
         type: 'website',
+        url: `/product/${slug}`,
         title,
         description,
         images: [{ url: image, width: 1200, height: 630, alt: product.name }],

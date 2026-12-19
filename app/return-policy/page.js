@@ -1,8 +1,21 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Return & Refund Policy — Rolls Point',
-  description: 'Return, replacement, and refund policy for Rolls Point Pakistan.',
+  title: 'Return & Refund Policy | RollsPoint',
+  description: '7-day return, replacement, and refund policy for RollsPoint Pakistan.',
+  openGraph: {
+    type: 'website',
+    url: '/return-policy',
+    title: 'Return & Refund Policy | RollsPoint',
+    description: '7-day return, replacement, and refund policy for RollsPoint Pakistan.',
+    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint Return Policy' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Return & Refund Policy | RollsPoint',
+    description: '7-day return, replacement, and refund policy for RollsPoint Pakistan.',
+    images: ['/rolls-point-preview.jpg?v=4'],
+  },
 };
 
 export default function ReturnPolicyPage() {
