@@ -13,7 +13,7 @@ export async function generateMetadata({ params }) {
     const product = await Product.findOne({ slug, isPublished: true }).lean();
     if (!product) return { title: 'Product Not Found — Rolls Point' };
 
-    const title = `${product.name} — Rs. ${Number(product.price || 0).toLocaleString()} | Rolls Point`;
+    const title = `${product.name} | RollsPoint`;
     const description = product.shortDescription
       || (product.description ? product.description.replace(/<[^>]*>/g, '').slice(0, 155) : '')
       || `Order ${product.name} for Rs. ${Number(product.price || 0).toLocaleString()} at Rolls Point.`;

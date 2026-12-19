@@ -17,20 +17,20 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rollspoint.onrender
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'Rolls Point — Everyday Essentials, Gadgets & Accessories',
-  description: 'Rolls Point — Quality gadgets, everyday essentials, accessories and workspace gear delivered across Pakistan. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
+  title: 'RollsPoint — Mini Printer & Thermal Rolls in Pakistan',
+  description: 'RollsPoint — Mini printers, thermal rolls, quality gadgets, everyday essentials and workspace gear delivered across Pakistan. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
   openGraph: {
     type: 'website',
-    siteName: 'Rolls Point',
+    siteName: 'RollsPoint',
     url: siteUrl,
-    title: 'Rolls Point — Everyday Essentials, Gadgets & Accessories',
-    description: 'Quality gadgets, everyday essentials, accessories and workspace gear delivered across Pakistan. Flat Rs. 320 shipping.',
-    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'Rolls Point' }],
+    title: 'RollsPoint — Mini Printer & Thermal Rolls in Pakistan',
+    description: 'Mini printers, thermal rolls, quality gadgets and everyday essentials delivered across Pakistan. Flat Rs. 250 shipping.',
+    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Rolls Point — Everyday Essentials, Gadgets & Accessories',
-    description: 'Quality gadgets, everyday essentials, accessories and workspace gear delivered across Pakistan.',
+    title: 'RollsPoint — Mini Printer & Thermal Rolls in Pakistan',
+    description: 'Mini printers, thermal rolls, quality gadgets and everyday essentials delivered across Pakistan.',
     images: ['/rolls-point-preview.jpg?v=4'],
   },
   icons: {
