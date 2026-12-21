@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
         <p className="kv-kicker">// Policy</p>
         <h1 className="kv-sec-title" style={{ marginBottom: 20 }}>Privacy Policy</h1>
         <div className="prose" style={{ color: 'var(--ink-2)', lineHeight: 1.75, display: 'grid', gap: 14 }}>
-          <p>Rolls Point respects your privacy and is committed to protecting the personal details you share when placing an order.</p>
+          <p>QARVAN respects your privacy and is committed to protecting the personal details you share when placing an order.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>Information We Collect</h2>
           <p>When you place an order, we collect your name, phone/WhatsApp number, optional email address, delivery address, and city solely to process and deliver your order.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>How We Use Your Information</h2>

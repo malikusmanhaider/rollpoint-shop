@@ -15,7 +15,7 @@ export default function AboutPage() {
           <p className="kv-kicker">// About us</p>
           <h1 className="kv-sec-title" style={{ marginBottom: 18 }}>Quality essentials, delivered nationwide.</h1>
           <div className="prose" style={{ color: 'var(--ink-2)', lineHeight: 1.7 }}>
-            <p>{settings?.footerAboutText || 'Rolls Point supplies quality gadgets, everyday essentials, accessories and workspace gear across Pakistan — dispatched within 24 hours.'}</p>
+            <p>{(settings?.footerAboutText || 'QARVAN supplies quality gadgets, everyday essentials, accessories and workspace gear across Pakistan — dispatched within 24 hours.').replace(/Rolls\s*Point/gi, 'QARVAN')}</p>
             <p>We keep ordering simple and transparent: pick your items, add them to your Bag, and choose either Cash on Delivery (+6% COD fee) or Advance Payment (no extra fee).</p>
           </div>
 
