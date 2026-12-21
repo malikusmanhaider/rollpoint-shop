@@ -1006,6 +1006,54 @@ export default function AdminPage() {
                   <label>Hero Slideshow Interval (seconds)</label>
                   <input type="number" min="1" max="30" value={settings.heroInterval ?? 3} onChange={(e) => setSettings({ ...settings, heroInterval: Number(e.target.value) })} />
                 </div>
+                <div className="kv-input-wrap" style={{ gridColumn: '1 / -1', borderTop: '1px solid var(--line)', paddingTop: 14, marginTop: 4 }}>
+                  <label style={{ fontWeight: 700, fontSize: 13 }}>Home Promo / Deal Banner (Hot Selling Section)</label>
+                </div>
+                <div className="kv-input-wrap">
+                  <label>Promo Kicker</label>
+                  <input value={settings.dealKicker || ''} onChange={(e) => setSettings({ ...settings, dealKicker: e.target.value })} placeholder="Special Mega Offer · 2026" />
+                </div>
+                <div className="kv-input-wrap">
+                  <label>Promo Title</label>
+                  <input value={settings.dealTitle || ''} onChange={(e) => setSettings({ ...settings, dealTitle: e.target.value })} placeholder="Hot Selling Gadgets & Essentials" />
+                </div>
+                <div className="kv-input-wrap" style={{ gridColumn: '1 / -1' }}>
+                  <label>Promo Subtitle</label>
+                  <textarea rows={2} value={settings.dealSubtitle || ''} onChange={(e) => setSettings({ ...settings, dealSubtitle: e.target.value })} />
+                </div>
+                <div className="kv-input-wrap" style={{ gridColumn: '1 / -1' }}>
+                  <label>Promo Banner Image</label>
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                    {settings.dealImage && (
+                      <img src={settings.dealImage} alt="Promo" style={{ width: 120, height: 68, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--line)' }} />
+                    )}
+                    <input
+                      value={settings.dealImage || ''}
+                      onChange={(e) => setSettings({ ...settings, dealImage: e.target.value })}
+                      placeholder="https://..."
+                      style={{ flex: 1, minWidth: 200 }}
+                    />
+                    <label className="kv-btn-outline" style={{ padding: '8px 14px', fontSize: 12, cursor: 'pointer' }}>
+                      <Upload style={{ width: 14, height: 14 }} /> Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const url = await handleUploadImage(file);
+                            setSettings({ ...settings, dealImage: url });
+                            toast('Promo image uploaded!', 'success');
+                          } catch (err) {
+                            toast(err.message, 'error');
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
               </div>
 
               <div style={{ borderTop: '1px solid var(--line)', paddingTop: 18, marginTop: 6 }}>
