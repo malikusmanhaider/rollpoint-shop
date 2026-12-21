@@ -154,7 +154,7 @@ export default function HomePage() {
 
                 <div className="kv-hero-proof">
                   <div className="kv-avatars">
-                    <span style={{ background: '#d8c2ab' }}>RP</span>
+                    <span style={{ background: '#d8c2ab' }}>Q</span>
                     <span style={{ background: '#9ba791' }}>PK</span>
                     <span style={{ background: '#c59886' }}>★</span>
                   </div>

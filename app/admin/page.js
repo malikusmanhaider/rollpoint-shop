@@ -188,7 +188,7 @@ export default function AdminPage() {
     <div className="admin-layout" style={{ maxWidth: 1440, margin: '0 auto', padding: '20px 24px 48px', gap: 20 }}>
       <aside className="admin-sidebar">
         <div className="admin-sidebar-header">
-          <span className="brand-name" style={{ fontSize: 20 }}>Roll<em>Admin</em></span>
+          <span className="brand-name" style={{ fontSize: 20 }}>QARVAN <em>Admin</em></span>
           <span className="admin-badge" style={{ marginLeft: 8 }}>{admin.role}</span>
         </div>
 
