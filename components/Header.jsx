@@ -20,7 +20,8 @@ export function Header() {
     setDrawerOpen(false);
   }, [pathname]);
 
-  const brandName = settings?.websiteName || 'Rolls Point';
+  const brandName = (settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN';
+  const brandLogo = (settings?.logo && !/rolls(%20|\s)*point/i.test(settings.logo)) ? settings.logo : '/logo/01-icon-dark.svg';
   const waDisplay = settings?.whatsappNumber || '0308 9134302';
   const waIntl = (settings?.whatsappIntl || '923089134302').replace(/\D/g, '');
   const waHref = `https://wa.me/${waIntl}`;
@@ -37,7 +38,7 @@ export function Header() {
       <header className="masthead">
         <div className="kv-header-pill">
           <Link className="brand" href="/">
-            <img src={settings?.logo || '/ROLLS%20POINT.gif'} alt={brandName} className="brand-logo-img" />
+            <img src={brandLogo} alt={brandName} className="brand-logo-img" />
             <span className="brand-name">{brandName}</span>
           </Link>
 

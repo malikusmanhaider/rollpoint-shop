@@ -12,15 +12,21 @@ export function Footer() {
 
   if (pathname?.startsWith('/admin')) return null;
 
-  const brandName = settings?.websiteName || 'Rolls Point';
+  const brandName = (settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN';
+  const aboutText = (settings?.footerAboutText || 'QARVAN supplies quality gadgets, everyday essentials, accessories and workspace gear across Pakistan.').replace(/Rolls\s*Point/gi, 'QARVAN');
 
   return (
     <footer className="kv-footer-wrap">
       <div className="kv-footer-card">
         <div className="kv-footer-top">
           <div>
+            <img
+              src="/logo/05-horizontal-dark.svg"
+              alt={brandName}
+              style={{ height: 42, width: 'auto', borderRadius: 10, marginBottom: 14, display: 'block' }}
+            />
             <p style={{ fontSize: 18, lineHeight: 1.65, color: 'rgba(251,250,247,0.88)', maxWidth: 440, margin: 0 }}>
-              {settings?.footerAboutText || 'Rolls Point supplies quality gadgets, everyday essentials, accessories and workspace gear across Pakistan.'}
+              {aboutText}
             </p>
             <div style={{ marginTop: 20, display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 13, color: 'rgba(251,250,247,0.7)' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>

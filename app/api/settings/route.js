@@ -12,7 +12,7 @@ export async function GET() {
     if (!settings) {
       const created = await Setting.create({
         key: 'main_settings',
-        websiteName: process.env.STORE_NAME || 'Rolls Point',
+        websiteName: process.env.STORE_NAME || 'QARVAN',
         whatsappNumber: process.env.WHATSAPP_NUMBER || '0308 9134302',
         whatsappIntl: process.env.WHATSAPP_INTL || '923089134302',
         contactEmail: process.env.STORE_EMAIL || 'malikusmanhaider0346@gmail.com',

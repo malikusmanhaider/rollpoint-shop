@@ -1,20 +1,20 @@
 import { ShopClient } from '@/components/ShopClient';
 
 export const metadata = {
-  title: 'Shop All Products | RollsPoint',
-  description: 'Browse all mini printers, thermal rolls, gadgets, everyday essentials, and workspace gear at RollsPoint Pakistan.',
+  title: 'Shop All Products | QARVAN',
+  description: 'Browse all mini printers, thermal rolls, gadgets, everyday essentials, and workspace gear at QARVAN Pakistan.',
   openGraph: {
     type: 'website',
     url: '/shop',
-    title: 'Shop All Products | RollsPoint',
-    description: 'Browse all mini printers, thermal rolls, gadgets, everyday essentials, and workspace gear at RollsPoint Pakistan.',
-    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint Shop' }],
+    title: 'Shop All Products | QARVAN',
+    description: 'Browse all mini printers, thermal rolls, gadgets, everyday essentials, and workspace gear at QARVAN Pakistan.',
+    images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN Shop' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Shop All Products | RollsPoint',
-    description: 'Browse all mini printers, thermal rolls, gadgets, and everyday essentials at RollsPoint Pakistan.',
-    images: ['/rolls-point-preview.jpg?v=4'],
+    title: 'Shop All Products | QARVAN',
+    description: 'Browse all mini printers, thermal rolls, gadgets, and everyday essentials at QARVAN Pakistan.',
+    images: ['/logo/03-square-dark.png'],
   },
 };
 

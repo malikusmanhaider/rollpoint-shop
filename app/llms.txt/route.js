@@ -30,7 +30,7 @@ export async function GET() {
   }
 
   const lines = [
-    '# RollsPoint Pakistan',
+    '# QARVAN Pakistan',
     '',
     '> Online store in Pakistan specializing in mini pocket thermal printers, thermal paper rolls, smart gadgets, everyday essentials, and workspace accessories.',
     '',

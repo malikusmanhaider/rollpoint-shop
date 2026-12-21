@@ -8,22 +8,22 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const fallbackLabel = slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
   let label = fallbackLabel;
-  let description = `Explore ${fallbackLabel} products at RollsPoint. Delivered across Pakistan with flat Rs. 250 shipping.`;
-  let image = '/rolls-point-preview.jpg?v=4';
+  let description = `Explore ${fallbackLabel} products at QARVAN. Delivered across Pakistan with flat Rs. 250 shipping.`;
+  let image = '/logo/03-square-dark.png';
 
   try {
     await connectDB();
     const cat = await Category.findOne({ slug }).lean();
     if (cat) {
       label = cat.name || fallbackLabel;
-      description = cat.tagline || `Explore ${label} products at RollsPoint. Delivered across Pakistan with flat Rs. 250 shipping.`;
+      description = cat.tagline || `Explore ${label} products at QARVAN. Delivered across Pakistan with flat Rs. 250 shipping.`;
       if (cat.image) image = cat.image;
     }
   } catch {
     // Fallback to slug-based metadata
   }
 
-  const title = `${label} | RollsPoint`;
+  const title = `${label} | QARVAN`;
   return {
     title,
     description,

@@ -206,7 +206,7 @@ export default function HomePage() {
                   <svg viewBox="0 0 100 100" className="kv-stamp-svg" aria-hidden="true">
                     <defs><path id="kv-stamp-path" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" /></defs>
                     <text fontSize="9.5" fontWeight="600" letterSpacing="2.1" fill="currentColor">
-                      <textPath href="#kv-stamp-path">ROLLS POINT · GENUINE STOCK · </textPath>
+                      <textPath href="#kv-stamp-path">QARVAN · GENUINE STOCK · </textPath>
                     </text>
                   </svg>
                 </div>

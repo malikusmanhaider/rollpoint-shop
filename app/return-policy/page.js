@@ -1,20 +1,20 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Return & Refund Policy | RollsPoint',
-  description: '7-day return, replacement, and refund policy for RollsPoint Pakistan.',
+  title: 'Return & Refund Policy | QARVAN',
+  description: '7-day return, replacement, and refund policy for QARVAN Pakistan.',
   openGraph: {
     type: 'website',
     url: '/return-policy',
-    title: 'Return & Refund Policy | RollsPoint',
-    description: '7-day return, replacement, and refund policy for RollsPoint Pakistan.',
-    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint Return Policy' }],
+    title: 'Return & Refund Policy | QARVAN',
+    description: '7-day return, replacement, and refund policy for QARVAN Pakistan.',
+    images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN Return Policy' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Return & Refund Policy | RollsPoint',
-    description: '7-day return, replacement, and refund policy for RollsPoint Pakistan.',
-    images: ['/rolls-point-preview.jpg?v=4'],
+    title: 'Return & Refund Policy | QARVAN',
+    description: '7-day return, replacement, and refund policy for QARVAN Pakistan.',
+    images: ['/logo/03-square-dark.png'],
   },
 };
 
@@ -25,7 +25,7 @@ export default function ReturnPolicyPage() {
         <p className="kv-kicker">// Policy</p>
         <h1 className="kv-sec-title" style={{ marginBottom: 20 }}>Return &amp; Refund Policy</h1>
         <div className="prose" style={{ color: 'var(--ink-2)', lineHeight: 1.75, display: 'grid', gap: 14 }}>
-          <p>At Rolls Point, we inspect every item before dispatch. If you receive a damaged, defective, or wrong item, we are here to make it right.</p>
+          <p>At QARVAN, we inspect every item before dispatch. If you receive a damaged, defective, or wrong item, we are here to make it right.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>7-Day Replacement &amp; Return Window</h2>
           <p>You may request a return or replacement within <strong>7 days</strong> of delivery if the product is unused, in its original packaging, and accompanied by your Order ID.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>Damaged or Wrong Item</h2>

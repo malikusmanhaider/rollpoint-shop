@@ -118,7 +118,7 @@ export default function AdminPage() {
       if (!res.ok) throw new Error(res.error || 'Login failed');
       setAdmin(res.admin);
       setLoginPass('');
-      toast('Welcome to Rolls Point Admin!', 'success');
+      toast('Welcome to QARVAN Admin!', 'success');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -164,7 +164,7 @@ export default function AdminPage() {
         <div className="admin-card">
           <div className="lock-ring"><Lock /></div>
           <h1 className="kv-display" style={{ fontSize: 28 }}>Admin Login</h1>
-          <p>Sign in with your Rolls Point staff credentials.</p>
+          <p>Sign in with your QARVAN staff credentials.</p>
           <form onSubmit={handleLogin} style={{ display: 'grid', gap: 14 }}>
             <div className="kv-input-wrap">
               <label>Admin Email</label>

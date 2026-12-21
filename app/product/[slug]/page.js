@@ -11,13 +11,13 @@ export async function generateMetadata({ params }) {
   try {
     await connectDB();
     const product = await Product.findOne({ slug, isPublished: true }).lean();
-    if (!product) return { title: 'Product Not Found — Rolls Point' };
+    if (!product) return { title: 'Product Not Found | QARVAN' };
 
-    const title = `${product.name} | RollsPoint`;
+    const title = `${product.name} | QARVAN`;
     const description = product.shortDescription
       || (product.description ? product.description.replace(/<[^>]*>/g, '').slice(0, 155) : '')
-      || `Order ${product.name} for Rs. ${Number(product.price || 0).toLocaleString()} at Rolls Point.`;
-    const image = product.images?.[0] || '/rolls-point-preview.jpg?v=4';
+      || `Order ${product.name} for Rs. ${Number(product.price || 0).toLocaleString()} at QARVAN.`;
+    const image = product.images?.[0] || '/logo/03-square-dark.png';
 
     return {
       title,

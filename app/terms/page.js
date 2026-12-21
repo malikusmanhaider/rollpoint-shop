@@ -1,20 +1,20 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Terms & Conditions | RollsPoint',
-  description: 'Terms and conditions for ordering from RollsPoint Pakistan.',
+  title: 'Terms & Conditions | QARVAN',
+  description: 'Terms and conditions for ordering from QARVAN Pakistan.',
   openGraph: {
     type: 'website',
     url: '/terms',
-    title: 'Terms & Conditions | RollsPoint',
-    description: 'Terms and conditions for ordering from RollsPoint Pakistan.',
-    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint Terms & Conditions' }],
+    title: 'Terms & Conditions | QARVAN',
+    description: 'Terms and conditions for ordering from QARVAN Pakistan.',
+    images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN Terms & Conditions' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Terms & Conditions | RollsPoint',
-    description: 'Terms and conditions for ordering from RollsPoint Pakistan.',
-    images: ['/rolls-point-preview.jpg?v=4'],
+    title: 'Terms & Conditions | QARVAN',
+    description: 'Terms and conditions for ordering from QARVAN Pakistan.',
+    images: ['/logo/03-square-dark.png'],
   },
 };
 
@@ -25,7 +25,7 @@ export default function TermsPage() {
         <p className="kv-kicker">// Policy</p>
         <h1 className="kv-sec-title" style={{ marginBottom: 20 }}>Terms &amp; Conditions</h1>
         <div className="prose" style={{ color: 'var(--ink-2)', lineHeight: 1.75, display: 'grid', gap: 14 }}>
-          <p>By placing an order on Rolls Point, you agree to the following terms and conditions.</p>
+          <p>By placing an order on QARVAN, you agree to the following terms and conditions.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>Pricing &amp; Payment</h2>
           <p>All prices are listed in Pakistani Rupees (PKR). Flat nationwide shipping applies per order. You may choose <strong>Advance Payment</strong> (JazzCash, Easypaisa, or Bank Transfer) with no extra fee, or <strong>Cash on Delivery (COD)</strong> with a 6% COD handling fee.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>Order Confirmation &amp; Dispatch</h2>

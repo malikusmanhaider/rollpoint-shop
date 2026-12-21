@@ -1,20 +1,20 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Privacy Policy | RollsPoint',
-  description: 'How RollsPoint collects, uses, and protects your order information.',
+  title: 'Privacy Policy | QARVAN',
+  description: 'How QARVAN collects, uses, and protects your order information.',
   openGraph: {
     type: 'website',
     url: '/privacy-policy',
-    title: 'Privacy Policy | RollsPoint',
-    description: 'How RollsPoint collects, uses, and protects your order information.',
-    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint Privacy Policy' }],
+    title: 'Privacy Policy | QARVAN',
+    description: 'How QARVAN collects, uses, and protects your order information.',
+    images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN Privacy Policy' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Privacy Policy | RollsPoint',
-    description: 'How RollsPoint collects, uses, and protects your order information.',
-    images: ['/rolls-point-preview.jpg?v=4'],
+    title: 'Privacy Policy | QARVAN',
+    description: 'How QARVAN collects, uses, and protects your order information.',
+    images: ['/logo/03-square-dark.png'],
   },
 };
 

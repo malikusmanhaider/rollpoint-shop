@@ -17,25 +17,25 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rollspoint.onrender
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'RollsPoint — Mini Printer & Thermal Rolls in Pakistan',
-  description: 'RollsPoint — Mini printers, thermal rolls, quality gadgets, everyday essentials and workspace gear delivered across Pakistan. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
+  title: 'QARVAN — Mini Printer, Thermal Rolls & Smart Gadgets in Pakistan',
+  description: 'QARVAN — Mini printers, thermal rolls, quality gadgets, everyday essentials and workspace gear delivered across Pakistan. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
   openGraph: {
     type: 'website',
-    siteName: 'RollsPoint',
+    siteName: 'QARVAN',
     url: siteUrl,
-    title: 'RollsPoint — Mini Printer & Thermal Rolls in Pakistan',
+    title: 'QARVAN — Mini Printer, Thermal Rolls & Smart Gadgets in Pakistan',
     description: 'Mini printers, thermal rolls, quality gadgets and everyday essentials delivered across Pakistan. Flat Rs. 250 shipping.',
-    images: [{ url: '/rolls-point-preview.jpg?v=4', width: 1200, height: 630, alt: 'RollsPoint' }],
+    images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'RollsPoint — Mini Printer & Thermal Rolls in Pakistan',
+    title: 'QARVAN — Mini Printer, Thermal Rolls & Smart Gadgets in Pakistan',
     description: 'Mini printers, thermal rolls, quality gadgets and everyday essentials delivered across Pakistan.',
-    images: ['/rolls-point-preview.jpg?v=4'],
+    images: ['/logo/03-square-dark.png'],
   },
   icons: {
-    icon: '/favicon.png',
-    apple: '/favicon.png',
+    icon: '/logo/01-icon-dark.png',
+    apple: '/logo/01-icon-dark.png',
   },
 };
 
