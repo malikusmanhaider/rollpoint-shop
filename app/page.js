@@ -49,7 +49,7 @@ export default function HomePage() {
         const target = linked || (!b.link || b.link === '/shop' || b.link === '#/shop' ? fallback : null);
         return {
           image: b.image || (target?.images?.[0]) || settings?.heroImage || 'https://picsum.photos/600/600',
-          title: target ? target.name : (settings?.websiteName || 'Rolls Point'),
+          title: target ? target.name : ((settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN'),
           priceText: target ? formatPKR(target.price) : 'View Offer',
           href: target ? `/product/${target.slug}` : (b.link?.replace(/^#/, '') || '/shop'),
           product: target,

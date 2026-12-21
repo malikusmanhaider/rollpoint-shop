@@ -312,7 +312,7 @@ export function ProductDetailClient({ product, related = [] }) {
                 <span>
                   <strong>WhatsApp Support</strong> —{' '}
                   <a
-                    href={`https://wa.me/${settings?.whatsappIntl || '923089134302'}?text=${encodeURIComponent(`Hi Rolls Point! I want to ask about ${product.name} (${formatPKR(activePrice)}).`)}`}
+                    href={`https://wa.me/${settings?.whatsappIntl || '923089134302'}?text=${encodeURIComponent(`Hi QARVAN! I want to ask about ${product.name} (${formatPKR(activePrice)}).`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ textDecoration: 'underline' }}
@@ -518,7 +518,7 @@ export function ProductDetailClient({ product, related = [] }) {
       {/* Sticky Bottom Floating Bar (Mobile) */}
       <div className="kv-pdp-sticky-bar">
         <a
-          href={`https://wa.me/${(settings?.whatsappIntl || '923089134302').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi Rolls Point! I want to order ${product.name} (${formatPKR(activePrice)}).`)}`}
+          href={`https://wa.me/${(settings?.whatsappIntl || '923089134302').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi QARVAN! I want to order ${product.name} (${formatPKR(activePrice)}).`)}`}
           target="_blank"
           rel="noopener noreferrer"
           className="kv-pdp-sticky-wa"

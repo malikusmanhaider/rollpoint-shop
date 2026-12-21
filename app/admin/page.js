@@ -168,7 +168,7 @@ export default function AdminPage() {
           <form onSubmit={handleLogin} style={{ display: 'grid', gap: 14 }}>
             <div className="kv-input-wrap">
               <label>Admin Email</label>
-              <input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required placeholder="admin@rollspoint.pk" />
+              <input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required placeholder="admin@qarvan.pk" />
             </div>
             <div className="kv-input-wrap">
               <label>Password</label>
@@ -345,7 +345,7 @@ export default function AdminPage() {
               {/* Catalogue Header */}
               <div className="mp-header">
                 <div>
-                  <p className="mp-eyebrow">Catalogue · Rolls Point</p>
+                  <p className="mp-eyebrow">Catalogue · QARVAN</p>
                   <h1 className="mp-title kv-display">Product catalogue</h1>
                   <p className="mp-sub">
                     {totalCount} products · {lowStockCount} low on stock · {soldOutCount} sold out

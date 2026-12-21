@@ -15,7 +15,7 @@ async function run() {
 
   const adminCount = await Admin.countDocuments();
   if (adminCount === 0) {
-    const email = process.env.DEFAULT_ADMIN_EMAIL || 'admin@rollspoint.pk';
+    const email = process.env.DEFAULT_ADMIN_EMAIL || 'malikusmanhaider0346@gmail.com';
     const password = process.env.DEFAULT_ADMIN_PASSWORD || 'change_this_password';
     await Admin.create({
       name: process.env.DEFAULT_ADMIN_NAME || 'Store Admin',
@@ -30,7 +30,7 @@ async function run() {
   if (!settingExists) {
     await Setting.create({
       key: 'main_settings',
-      websiteName: process.env.STORE_NAME || 'Rolls Point',
+      websiteName: process.env.STORE_NAME || 'QARVAN',
       shippingRate: parseInt(process.env.FLAT_SHIPPING_RATE || '320', 10),
     });
     console.log('Created initial website settings.');

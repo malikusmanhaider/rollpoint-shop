@@ -37,7 +37,7 @@ export async function generateMetadata({ params }) {
       },
     };
   } catch {
-    return { title: 'Rolls Point' };
+    return { title: 'QARVAN' };
   }
 }
 
