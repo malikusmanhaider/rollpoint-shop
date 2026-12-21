@@ -1,9 +1,9 @@
 @echo off
-title RollsPoint Next.js - Local Server
+title QARVAN - Local Server
 cd /d "%~dp0"
 
 echo =====================================================
-echo   Starting RollsPoint Next.js Website...
+echo   Starting QARVAN Website...
 echo =====================================================
 echo.
 

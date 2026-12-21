@@ -21,7 +21,7 @@ export function Header() {
   }, [pathname]);
 
   const brandName = (settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN';
-  const brandLogo = (settings?.logo && !/rolls(%20|\s)*point/i.test(settings.logo)) ? settings.logo : '/logo/01-icon-dark.svg';
+  const brandLogo = '/logo/01-icon-dark.svg';
   const waDisplay = settings?.whatsappNumber || '0308 9134302';
   const waIntl = (settings?.whatsappIntl || '923089134302').replace(/\D/g, '');
   const waHref = `https://wa.me/${waIntl}`;
