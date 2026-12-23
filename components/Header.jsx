@@ -50,6 +50,7 @@ export function Header() {
               <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>
             ))}
             <Link href="/tools/cod-calculator" className={pathname === '/tools/cod-calculator' ? 'active' : ''}>COD Calculator</Link>
+            <Link href="/contact" className={pathname === '/contact' ? 'active' : ''}>Contact</Link>
             <Link href="/about" className={pathname === '/about' ? 'active' : ''}>About</Link>
           </nav>
 
@@ -153,6 +154,7 @@ export function Header() {
               </Link>
             ))}
             <Link href="/tools/cod-calculator" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0' }}>COD Calculator</Link>
+            <Link href="/contact" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0' }}>Contact Us</Link>
             <Link href="/about" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0', marginTop: 8 }}>About &amp; Contact</Link>
           </aside>
         </div>
