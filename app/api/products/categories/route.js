@@ -26,6 +26,11 @@ export async function GET(request) {
         name: c.name,
         tagline: c.tagline || '',
         image: c.image || '',
+        seoTitle: c.seoTitle || '',
+        seoDescription: c.seoDescription || '',
+        guideHeading: c.guideHeading || '',
+        guideText: c.guideText || '',
+        faqs: Array.isArray(c.faqs) ? c.faqs : [],
         isPublished: c.isPublished !== false,
         count: 0,
         totalCount: 0,
@@ -105,7 +110,11 @@ export async function PUT(request) {
 
   try {
     const body = await request.json().catch(() => ({}));
-    const { oldSlug, slug: bodySlug, name, tagline, image, isPublished, togglePublish, action, targetCategorySlug, restoreProducts } = body;
+    const {
+      oldSlug, slug: bodySlug, name, tagline, image,
+      seoTitle, seoDescription, guideHeading, guideText, faqs,
+      isPublished, togglePublish, action, targetCategorySlug, restoreProducts,
+    } = body;
     const lookupSlug = oldSlug || bodySlug;
     if (!lookupSlug) {
       return NextResponse.json({ ok: false, error: 'oldSlug is required.' }, { status: 400 });
@@ -171,6 +180,15 @@ export async function PUT(request) {
     category.slug = newSlug;
     category.tagline = String(tagline || '').trim();
     if (image !== undefined) category.image = String(image || '').trim();
+    if (seoTitle !== undefined) category.seoTitle = String(seoTitle || '').trim();
+    if (seoDescription !== undefined) category.seoDescription = String(seoDescription || '').trim();
+    if (guideHeading !== undefined) category.guideHeading = String(guideHeading || '').trim();
+    if (guideText !== undefined) category.guideText = String(guideText || '').trim();
+    if (Array.isArray(faqs)) {
+      category.faqs = faqs
+        .map((f) => ({ q: String(f?.q || '').trim(), a: String(f?.a || '').trim() }))
+        .filter((f) => f.q && f.a);
+    }
     if (typeof isPublished === 'boolean') category.isPublished = isPublished;
     await category.save();
 

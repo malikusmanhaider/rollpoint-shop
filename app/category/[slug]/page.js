@@ -15,19 +15,23 @@ export async function generateMetadata({ params }) {
   let image = '/logo/03-square-dark.png';
   let productCount = 0;
 
+  let catDoc = null;
   try {
     await connectDB();
     const [cat, count] = await Promise.all([
       Category.findOne({ slug }).lean(),
       Product.countDocuments({ category: slug, isPublished: true }),
     ]);
+    catDoc = cat;
     productCount = count;
     if (cat) {
       label = cat.name || fallbackLabel;
       if (cat.isPublished === false) {
         productCount = 0;
       } else {
-        if (!seo?.description && count > 0 && cat.tagline) {
+        if (cat.seoDescription) {
+          description = cat.seoDescription;
+        } else if (!seo?.description && count > 0 && cat.tagline) {
           description = `${cat.tagline}. Order online in Pakistan at QARVAN with flat Rs. 250 shipping and Cash on Delivery.`;
         }
         if (cat.image && count > 0) image = cat.image;
@@ -40,7 +44,7 @@ export async function generateMetadata({ params }) {
   const isEmpty = productCount === 0;
   const title = isEmpty
     ? `${label} | QARVAN`
-    : (seo?.title || `${label} Price in Pakistan | Buy Online | QARVAN`);
+    : (catDoc?.seoTitle || seo?.title || `${label} Price in Pakistan | Buy Online | QARVAN`);
   const url = canonicalUrl(`/category/${slug}`);
   return {
     title,
@@ -70,19 +74,40 @@ export default async function CategoryPage({ params }) {
   const fallbackLabel = slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
   let label = fallbackLabel;
   let productCount = 0;
+  let catDoc = null;
   try {
     await connectDB();
     const [cat, count] = await Promise.all([
-      Category.findOne({ slug }).select('name isPublished').lean(),
+      Category.findOne({ slug }).select('name isPublished guideHeading guideText faqs').lean(),
       Product.countDocuments({ category: slug, isPublished: true }),
     ]);
+    catDoc = cat;
     if (cat?.name) label = cat.name;
     productCount = cat?.isPublished === false ? 0 : count;
   } catch {
     // Fallback label
   }
 
-  const seo = productCount > 0 ? (CATEGORY_SEO[slug] || null) : null;
+  const defaultSeo = CATEGORY_SEO[slug] || null;
+  let seo = null;
+  if (productCount > 0) {
+    const dbParagraphs = catDoc?.guideText
+      ? String(catDoc.guideText).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+      : [];
+    const dbFaqs = Array.isArray(catDoc?.faqs)
+      ? catDoc.faqs.filter((f) => f?.q && f?.a).map((f) => ({ q: f.q, a: f.a }))
+      : [];
+
+    if (defaultSeo || dbParagraphs.length > 0 || dbFaqs.length > 0) {
+      seo = {
+        h1: defaultSeo?.h1 || null,
+        introHeading: catDoc?.guideHeading || defaultSeo?.introHeading || `About ${label}`,
+        introParagraphs: dbParagraphs.length > 0 ? dbParagraphs : (defaultSeo?.introParagraphs || []),
+        faqs: dbFaqs.length > 0 ? dbFaqs : (defaultSeo?.faqs || []),
+      };
+    }
+  }
+
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: '/' },
     { name: label, url: `/category/${slug}` },

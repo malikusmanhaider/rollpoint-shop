@@ -33,9 +33,11 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
   const activeCatObj = categories.find((c) => c.slug === cat);
   const title = query.trim()
     ? `Results for “${query.trim()}”`
-    : activeCatObj
-      ? activeCatObj.name
-      : 'Shop all products';
+    : (cat === initialCategory && seoContent?.h1)
+      ? seoContent.h1
+      : activeCatObj
+        ? activeCatObj.name
+        : 'Shop all products';
 
   const visibleCategories = useMemo(
     () => categories.filter((c) => Number(c.count || 0) > 0),

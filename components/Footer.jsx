@@ -55,6 +55,7 @@ export function Footer() {
               <h4>Store</h4>
               <ul>
                 <li><Link href="/about">About &amp; contact</Link></li>
+                <li><Link href="/tools/cod-calculator">COD Calculator</Link></li>
                 {settings?.googleMapsUrl && (
                   <li><a href={settings.googleMapsUrl} target="_blank" rel="noopener noreferrer">Store location</a></li>
                 )}

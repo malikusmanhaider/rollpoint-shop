@@ -725,7 +725,17 @@ export default function AdminPage() {
                         className="kv-btn-outline"
                         style={{ padding: '6px 10px', fontSize: 12 }}
                         title="Edit category / change image"
-                        onClick={() => setCatModal({ oldSlug: c.slug, name: c.name, tagline: c.tagline || '', image: c.image || '' })}
+                        onClick={() => setCatModal({
+                          oldSlug: c.slug,
+                          name: c.name,
+                          tagline: c.tagline || '',
+                          image: c.image || '',
+                          seoTitle: c.seoTitle || '',
+                          seoDescription: c.seoDescription || '',
+                          guideHeading: c.guideHeading || '',
+                          guideText: c.guideText || '',
+                          faqs: Array.isArray(c.faqs) ? c.faqs.map((f) => ({ q: f.q || '', a: f.a || '' })) : [],
+                        })}
                       >
                         <Pencil style={{ width: 14, height: 14 }} />
                       </button>
@@ -1645,7 +1655,7 @@ export default function AdminPage() {
       {/* EDIT CATEGORY MODAL */}
       {catModal && (
         <div className="admin-modal-overlay show" onClick={() => setCatModal(null)} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', padding: 28 }}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 620, maxHeight: '90vh', overflowY: 'auto', padding: 28 }}>
             <h2 className="kv-display" style={{ fontSize: 24, margin: '0 0 18px' }}>Edit Category</h2>
             <form
               style={{ display: 'grid', gap: 14 }}
@@ -1660,6 +1670,11 @@ export default function AdminPage() {
                     name: catModal.name,
                     tagline: catModal.tagline || '',
                     image: catModal.image || '',
+                    seoTitle: catModal.seoTitle || '',
+                    seoDescription: catModal.seoDescription || '',
+                    guideHeading: catModal.guideHeading || '',
+                    guideText: catModal.guideText || '',
+                    faqs: Array.isArray(catModal.faqs) ? catModal.faqs : [],
                   }),
                 }).then((r) => r.json());
                 if (res.ok) {
@@ -1740,12 +1755,117 @@ export default function AdminPage() {
               </div>
 
               <div className="kv-input-wrap">
-                <label>Tagline (optional)</label>
+                <label>Category Description / Tagline</label>
                 <input
                   value={catModal.tagline}
                   onChange={(e) => setCatModal({ ...catModal, tagline: e.target.value })}
                   placeholder="Short description..."
                 />
+              </div>
+
+              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 14, display: 'grid', gap: 12 }}>
+                <div style={{ fontWeight: 700, fontSize: 13.5 }}>SEO, Bottom Keyword Guide &amp; FAQs</div>
+
+                <div className="kv-input-wrap">
+                  <label>SEO Title (optional, 55–60 chars)</label>
+                  <input
+                    value={catModal.seoTitle || ''}
+                    onChange={(e) => setCatModal({ ...catModal, seoTitle: e.target.value })}
+                    placeholder="e.g. Mini Printer Price in Pakistan | QARVAN"
+                  />
+                </div>
+
+                <div className="kv-input-wrap">
+                  <label>SEO Meta Description (optional, 140–160 chars)</label>
+                  <textarea
+                    rows={2}
+                    value={catModal.seoDescription || ''}
+                    onChange={(e) => setCatModal({ ...catModal, seoDescription: e.target.value })}
+                    placeholder="Search snippet description with main keyword, Rs.250 delivery & COD..."
+                  />
+                </div>
+
+                <div className="kv-input-wrap">
+                  <label>Bottom Guide Heading</label>
+                  <input
+                    value={catModal.guideHeading || ''}
+                    onChange={(e) => setCatModal({ ...catModal, guideHeading: e.target.value })}
+                    placeholder="e.g. Mini Printer Price in Pakistan — Buying Guide"
+                  />
+                </div>
+
+                <div className="kv-input-wrap">
+                  <label>Bottom Guide Text (har paragraph ke beech ek khaali line chhoren)</label>
+                  <textarea
+                    rows={5}
+                    value={catModal.guideText || ''}
+                    onChange={(e) => setCatModal({ ...catModal, guideText: e.target.value })}
+                    placeholder="Helpful buying guide text shown below the product grid..."
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <label style={{ fontWeight: 600, fontSize: 13 }}>FAQ Questions &amp; Answers</label>
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ padding: '5px 12px', fontSize: 12 }}
+                      onClick={() => setCatModal({
+                        ...catModal,
+                        faqs: [...(catModal.faqs || []), { q: '', a: '' }],
+                      })}
+                    >
+                      <Plus style={{ width: 13, height: 13 }} /> Add FAQ
+                    </button>
+                  </div>
+
+                  {(catModal.faqs || []).length === 0 ? (
+                    <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
+                      Koi custom FAQ save nahi — page default SEO FAQs use karega.
+                    </p>
+                  ) : (
+                    (catModal.faqs || []).map((faq, idx) => (
+                      <div key={idx} style={{ padding: 12, borderRadius: 12, border: '1px solid var(--line)', background: 'var(--paper)', display: 'grid', gap: 8 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                          <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--muted)' }}>FAQ #{idx + 1}</span>
+                          <button
+                            type="button"
+                            className="kv-btn-outline"
+                            style={{ padding: '4px 8px', fontSize: 11, color: '#b23a27' }}
+                            onClick={() => setCatModal({
+                              ...catModal,
+                              faqs: (catModal.faqs || []).filter((_, i) => i !== idx),
+                            })}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                        <input
+                          value={faq.q || ''}
+                          onChange={(e) => {
+                            const next = [...(catModal.faqs || [])];
+                            next[idx] = { ...next[idx], q: e.target.value };
+                            setCatModal({ ...catModal, faqs: next });
+                          }}
+                          placeholder="Question..."
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)' }}
+                        />
+                        <textarea
+                          rows={2}
+                          value={faq.a || ''}
+                          onChange={(e) => {
+                            const next = [...(catModal.faqs || [])];
+                            next[idx] = { ...next[idx], a: e.target.value };
+                            setCatModal({ ...catModal, faqs: next });
+                          }}
+                          placeholder="Answer..."
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)' }}
+                        />
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>

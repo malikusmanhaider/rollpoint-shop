@@ -49,6 +49,7 @@ export function Header() {
             {visibleCategories.slice(0, 4).map((c) => (
               <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>
             ))}
+            <Link href="/tools/cod-calculator" className={pathname === '/tools/cod-calculator' ? 'active' : ''}>COD Calculator</Link>
             <Link href="/about" className={pathname === '/about' ? 'active' : ''}>About</Link>
           </nav>
 
@@ -151,6 +152,7 @@ export function Header() {
                 {c.name} ({c.count})
               </Link>
             ))}
+            <Link href="/tools/cod-calculator" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0' }}>COD Calculator</Link>
             <Link href="/about" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0', marginTop: 8 }}>About &amp; Contact</Link>
           </aside>
         </div>
