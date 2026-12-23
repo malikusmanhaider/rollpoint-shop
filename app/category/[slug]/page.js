@@ -1,6 +1,7 @@
 import { ShopClient } from '@/components/ShopClient';
 import { connectDB } from '@/lib/db';
 import Category from '@/lib/models/Category';
+import Product from '@/lib/models/Product';
 import { CATEGORY_SEO, buildBreadcrumbSchema, buildFaqSchema, canonicalUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -10,42 +11,51 @@ export async function generateMetadata({ params }) {
   const fallbackLabel = slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
   const seo = CATEGORY_SEO[slug];
   let label = fallbackLabel;
-  let description = seo?.description || `Buy ${fallbackLabel} in Pakistan at QARVAN. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.`;
+  let description = seo?.description || `Browse ${fallbackLabel} products at QARVAN Pakistan. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.`;
   let image = '/logo/03-square-dark.png';
+  let productCount = 0;
 
   try {
     await connectDB();
-    const cat = await Category.findOne({ slug }).lean();
+    const [cat, count] = await Promise.all([
+      Category.findOne({ slug }).lean(),
+      Product.countDocuments({ category: slug, isPublished: true }),
+    ]);
+    productCount = count;
     if (cat) {
       label = cat.name || fallbackLabel;
-      if (!seo?.description && cat.tagline) {
+      if (!seo?.description && count > 0 && cat.tagline) {
         description = `${cat.tagline}. Order online in Pakistan at QARVAN with flat Rs. 250 shipping and Cash on Delivery.`;
       }
-      if (cat.image) image = cat.image;
+      if (cat.image && count > 0) image = cat.image;
     }
   } catch {
     // Fallback to slug-based metadata
   }
 
-  const title = seo?.title || `${label} Price in Pakistan | Buy Online | QARVAN`;
+  const isEmpty = productCount === 0;
+  const title = isEmpty
+    ? `${label} | QARVAN`
+    : (seo?.title || `${label} Price in Pakistan | Buy Online | QARVAN`);
   const url = canonicalUrl(`/category/${slug}`);
   return {
     title,
-    description,
+    description: isEmpty ? `No products currently available in ${label} at QARVAN Pakistan.` : description,
     alternates: {
       canonical: url,
     },
+    ...(isEmpty ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: 'website',
       url,
       title,
-      description,
+      description: isEmpty ? `No products currently available in ${label} at QARVAN Pakistan.` : description,
       images: [{ url: image, width: 1200, height: 630, alt: label }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
-      description,
+      description: isEmpty ? `No products currently available in ${label} at QARVAN Pakistan.` : description,
       images: [image],
     },
   };
@@ -55,15 +65,20 @@ export default async function CategoryPage({ params }) {
   const { slug } = await params;
   const fallbackLabel = slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
   let label = fallbackLabel;
+  let productCount = 0;
   try {
     await connectDB();
-    const cat = await Category.findOne({ slug }).select('name').lean();
+    const [cat, count] = await Promise.all([
+      Category.findOne({ slug }).select('name').lean(),
+      Product.countDocuments({ category: slug, isPublished: true }),
+    ]);
     if (cat?.name) label = cat.name;
+    productCount = count;
   } catch {
     // Fallback label
   }
 
-  const seo = CATEGORY_SEO[slug] || null;
+  const seo = productCount > 0 ? (CATEGORY_SEO[slug] || null) : null;
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: '/' },
     { name: label, url: `/category/${slug}` },

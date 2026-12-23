@@ -11,6 +11,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { settings, categories, products, bagCount, setBagOpen } = useStore();
+  const visibleCategories = categories.filter((c) => Number(c.count || 0) > 0);
   const [query, setQuery] = useState('');
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -45,7 +46,7 @@ export function Header() {
           <nav className="kv-nav" aria-label="Primary">
             <Link href="/" className={pathname === '/' ? 'active' : ''}>Home</Link>
             <Link href="/shop" className={pathname === '/shop' ? 'active' : ''}>Shop all</Link>
-            {categories.slice(0, 4).map((c) => (
+            {visibleCategories.slice(0, 4).map((c) => (
               <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>
             ))}
             <Link href="/about" className={pathname === '/about' ? 'active' : ''}>About</Link>
@@ -145,7 +146,7 @@ export function Header() {
             <Link href="/" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0' }}>Home</Link>
             <Link href="/shop" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0' }}>All Products</Link>
             <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--muted)', marginTop: 8 }}>Categories</div>
-            {categories.map((c) => (
+            {visibleCategories.map((c) => (
               <Link key={c.slug} href={`/category/${c.slug}`} onClick={() => setDrawerOpen(false)} style={{ padding: '6px 0' }}>
                 {c.name} ({c.count})
               </Link>
@@ -184,7 +185,7 @@ export function Header() {
             </div>
 
             <div className="kv-search-overlay-cats">
-              {categories.map((c) => (
+              {visibleCategories.map((c) => (
                 <Link key={c.slug} href={`/category/${c.slug}`} onClick={() => setOverlayOpen(false)} className="kv-filter-pill">
                   {c.name}
                 </Link>

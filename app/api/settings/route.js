@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import Setting from '@/lib/models/Setting';
 import { getAdminFromRequest } from '@/lib/auth';
+import { sanitizeSettingsObject } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export async function GET() {
       });
       settings = created.toObject();
     }
-    return NextResponse.json({ ok: true, settings });
+    return NextResponse.json({ ok: true, settings: sanitizeSettingsObject(settings) });
   } catch (err) {
     console.error('GET /api/settings error:', err);
     return NextResponse.json({ ok: false, error: 'Failed to load settings' }, { status: 500 });

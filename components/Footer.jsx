@@ -12,8 +12,11 @@ export function Footer() {
 
   if (pathname?.startsWith('/admin')) return null;
 
+  const visibleCategories = categories.filter((c) => Number(c.count || 0) > 0);
   const brandName = (settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN';
-  const aboutText = (settings?.footerAboutText || 'QARVAN supplies quality gadgets, everyday essentials, accessories and workspace gear across Pakistan.').replace(/Rolls\s*Point/gi, 'QARVAN');
+  const aboutText = (settings?.footerAboutText && !/rolls\s*point/i.test(settings.footerAboutText))
+    ? settings.footerAboutText
+    : 'QARVAN supplies mini printers, thermal rolls and smart gadgets across Pakistan — dispatched within 24 hours with Cash on Delivery (+6% COD fee) or Advance Payment.';
 
   return (
     <footer className="kv-footer-wrap">
@@ -43,7 +46,7 @@ export function Footer() {
               <h4>Shop</h4>
               <ul>
                 <li><Link href="/shop">Shop all</Link></li>
-                {categories.slice(0, 4).map((c) => (
+                {visibleCategories.slice(0, 4).map((c) => (
                   <li key={c.slug}><Link href={`/category/${c.slug}`}>{c.name}</Link></li>
                 ))}
               </ul>

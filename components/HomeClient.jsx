@@ -76,8 +76,13 @@ export function HomeClient({ realReviewStats = null }) {
     return () => clearInterval(id);
   }, [heroSlides.length, settings?.heroInterval]);
 
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => Number(c.count || 0) > 0),
+    [categories]
+  );
+
   const currentSlide = heroSlides[slideIdx % Math.max(1, heroSlides.length)] || null;
-  const subCat = categories[0] || null;
+  const subCat = visibleCategories[0] || null;
 
   const filteredProducts = useMemo(() => {
     const list = activeCat === 'all' ? products : products.filter((p) => p.category === activeCat);
@@ -337,7 +342,7 @@ export function HomeClient({ realReviewStats = null }) {
             onMouseEnter={() => { catPausedRef.current = true; }}
             onMouseLeave={() => { catPausedRef.current = false; }}
           >
-            {categories.slice(0, 5).map((c) => (
+            {visibleCategories.slice(0, 5).map((c) => (
               <Link key={c.slug} href={`/category/${c.slug}`} className="kv-cat-tile">
                 <div className="kv-cat-top">
                   <div>
@@ -349,7 +354,7 @@ export function HomeClient({ realReviewStats = null }) {
                 <img className="kv-cat-img" src={c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`} alt={c.name} loading="lazy" />
               </Link>
             ))}
-            {categories.slice(0, 5).map((c) => (
+            {visibleCategories.slice(0, 5).map((c) => (
               <Link key={`dup-${c.slug}`} href={`/category/${c.slug}`} className="kv-cat-tile kv-cat-dup" aria-hidden="true">
                 <div className="kv-cat-top">
                   <div>
@@ -375,7 +380,7 @@ export function HomeClient({ realReviewStats = null }) {
 
           <div className="kv-filter-pills">
             <button type="button" className={`kv-filter-pill ${activeCat === 'all' ? 'active' : ''}`} onClick={() => setActiveCat('all')}>All</button>
-            {categories.map((c) => (
+            {visibleCategories.map((c) => (
               <button key={c.slug} type="button" className={`kv-filter-pill ${activeCat === c.slug ? 'active' : ''}`} onClick={() => setActiveCat(c.slug)}>
                 {c.name}
               </button>

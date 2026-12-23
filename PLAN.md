@@ -1,11 +1,11 @@
-# Rolls Point — Next.js Migration Plan
+# QARVAN — Next.js Migration Plan
 
 > **Status:** Plan approved — **code abhi START NAHI hua. Pehle backup, phir tumhari ijazat par build.**
 > **Design wohi purana rahega. Database wohi MongoDB Atlas rahega. Code meri ijazat ke baghair change nahi hoga.**
 
 - **Date:** 13 Dec 2026
 - **Purana project:** `C:\Users\Admin\Desktop\MY ECOMMERCE WEBSITE` — **READ-ONLY reference. Zero changes.**
-- **Naya project:** `E:\Downloads\My Projects\Fantastic Website\Rolls Point on next.js` — yahan sab kuch banega.
+- **Naya project:** `E:\Downloads\My Projects\Qarvan` — yahan sab kuch banega.
 
 ---
 
@@ -33,7 +33,7 @@ Search Console mein **11 December se impressions** aa rahi hain — Google websi
 Abhi admin panel ka UI bina login ke browser mein khul jata hai (sirf data JWT ke peeche hai).
 **Next.js mein:** `middleware.js` **server-side check** lagayega — bina valid login ke `/admin` page load hi nahi hoga aur admin API data mehfooz rahega.
 
-> **Summary:** *"Hum RollsPoint ko Next.js par is liye le ja rahe hain taake har product ka saaf link ho, Google mein har page alag index ho, sitemap asal kaam kare, speed tez ho, aur admin panel server-side mehfooz ho."*
+> **Summary:** *"Hum QARVAN ko Next.js par is liye le ja rahe hain taake har product ka saaf link ho, Google mein har page alag index ho, sitemap asal kaam kare, speed tez ho, aur admin panel server-side mehfooz ho."*
 
 ---
 
@@ -106,7 +106,7 @@ Abhi admin panel ka UI bina login ke browser mein khul jata hai (sirf data JWT k
 ## 4. Folder structure (naya project)
 
 ```
-Rolls Point on next.js/
+Qarvan/
 ├── PLAN.md · README.md · .gitignore
 ├── package.json               ← next, react, mongoose, jsonwebtoken, bcryptjs, cloudinary, lucide-react
 ├── next.config.mjs            ← Cloudinary/picsum hosts, compression

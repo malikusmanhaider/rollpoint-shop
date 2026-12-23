@@ -8,6 +8,7 @@ import { StoreProvider } from '@/components/StoreContext';
 import { Header } from '@/components/Header';
 import { BagDrawer } from '@/components/BagDrawer';
 import { Footer } from '@/components/Footer';
+import { sanitizeSettingsObject } from '@/lib/seo';
 
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' });
 const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' });
@@ -64,7 +65,7 @@ async function getInitialStoreData() {
     }));
 
     return {
-      settings: settingsDoc ? JSON.parse(JSON.stringify(settingsDoc)) : {},
+      settings: settingsDoc ? sanitizeSettingsObject(JSON.parse(JSON.stringify(settingsDoc))) : {},
       categories: JSON.parse(JSON.stringify(categories)),
       products: JSON.parse(JSON.stringify(prodsDocs)),
     };

@@ -37,7 +37,12 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
       ? activeCatObj.name
       : 'Shop all products';
 
-  const showSeo = Boolean(seoContent && cat === initialCategory && !query.trim());
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => Number(c.count || 0) > 0),
+    [categories]
+  );
+
+  const showSeo = Boolean(seoContent && cat === initialCategory && !query.trim() && filtered.length > 0);
 
   return (
     <section className="kv-shop-page">
@@ -45,16 +50,6 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
         <div className="kv-shop-hero-tile">
           <p className="kv-kicker">{filtered.length} product{filtered.length !== 1 ? 's' : ''}</p>
           <h1 className="kv-sec-title" style={{ fontSize: 'clamp(2.1rem,4vw,3.4rem)', marginTop: 6 }}>{title}</h1>
-
-          {showSeo && Array.isArray(seoContent.introParagraphs) && seoContent.introParagraphs.length > 0 && (
-            <div className="prose" style={{ marginTop: 14, maxWidth: 880 }}>
-              {seoContent.introParagraphs.map((para, idx) => (
-                <p key={idx} style={{ fontSize: 14.5, lineHeight: 1.65, color: 'var(--ink-2)', marginBottom: idx === seoContent.introParagraphs.length - 1 ? 0 : 10 }}>
-                  {para}
-                </p>
-              ))}
-            </div>
-          )}
 
           <div className="kv-shop-controls">
             <div className="kv-filter-pills" style={{ marginBottom: 0 }}>
@@ -65,7 +60,7 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
               >
                 All ({products.length})
               </button>
-              {categories.map((c) => (
+              {visibleCategories.map((c) => (
                 <button
                   key={c.slug}
                   type="button"
@@ -104,14 +99,30 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
             filtered.map((p) => <ProductCard key={p.id} product={p} />)
           ) : (
             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--r-tile)', border: '1px solid var(--line)' }}>
-              <h3>Nothing matched</h3>
-              <p style={{ color: 'var(--ink-2)' }}>Try a different keyword or select another category.</p>
+              <h3>No products available right now</h3>
+              <p style={{ color: 'var(--ink-2)' }}>Try a different keyword or browse another category.</p>
             </div>
           )}
         </div>
 
-        {showSeo && Array.isArray(seoContent.faqs) && seoContent.faqs.length > 0 && (
+        {showSeo && Array.isArray(seoContent.introParagraphs) && seoContent.introParagraphs.length > 0 && (
           <section className="kv-checkout-tile" style={{ marginTop: 32 }}>
+            <p className="kv-kicker">// Guide</p>
+            <h2 className="kv-display" style={{ fontSize: 24, margin: '6px 0 12px' }}>
+              {seoContent.introHeading || `About ${title}`}
+            </h2>
+            <div className="prose" style={{ maxWidth: 880 }}>
+              {seoContent.introParagraphs.map((para, idx) => (
+                <p key={idx} style={{ fontSize: 14.5, lineHeight: 1.65, color: 'var(--ink-2)', marginBottom: idx === seoContent.introParagraphs.length - 1 ? 0 : 12 }}>
+                  {para}
+                </p>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {showSeo && Array.isArray(seoContent.faqs) && seoContent.faqs.length > 0 && (
+          <section className="kv-checkout-tile" style={{ marginTop: 20 }}>
             <p className="kv-kicker">// FAQ</p>
             <h2 className="kv-display" style={{ fontSize: 24, margin: '6px 0 14px' }}>
               Frequently Asked Questions

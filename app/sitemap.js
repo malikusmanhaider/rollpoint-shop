@@ -20,12 +20,15 @@ export default async function sitemap() {
       Category.find().select('slug updatedAt').lean(),
     ]);
 
-    const categoryRoutes = categories.map((c) => ({
-      url: `${baseUrl}/category/${c.slug}`,
-      lastModified: c.updatedAt || new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    }));
+    const activeSlugs = new Set(products.map((p) => p.category));
+    const categoryRoutes = categories
+      .filter((c) => activeSlugs.has(c.slug))
+      .map((c) => ({
+        url: `${baseUrl}/category/${c.slug}`,
+        lastModified: c.updatedAt || new Date(),
+        changeFrequency: 'weekly',
+        priority: 0.7,
+      }));
 
     const productRoutes = products.map((p) => ({
       url: `${baseUrl}/product/${p.slug}`,
