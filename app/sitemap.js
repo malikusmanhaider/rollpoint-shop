@@ -5,7 +5,7 @@ import Category from '@/lib/models/Category';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rollspoint.onrender.com';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://qarvan.pk';
   const staticRoutes = ['', '/shop', '/about', '/return-policy', '/privacy-policy', '/terms'].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),

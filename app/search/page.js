@@ -3,9 +3,16 @@ import { ShopClient } from '@/components/ShopClient';
 export const metadata = {
   title: 'Search Products | QARVAN',
   description: 'Search mini printers, thermal paper rolls, gadgets, and accessories at QARVAN Pakistan.',
+  alternates: {
+    canonical: 'https://qarvan.pk/search',
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     type: 'website',
-    url: '/search',
+    url: 'https://qarvan.pk/search',
     title: 'Search Products | QARVAN',
     description: 'Search mini printers, thermal paper rolls, gadgets, and accessories at QARVAN Pakistan.',
     images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'Search QARVAN' }],

@@ -3,9 +3,12 @@ import Link from 'next/link';
 export const metadata = {
   title: 'Terms & Conditions | QARVAN',
   description: 'Terms and conditions for ordering from QARVAN Pakistan.',
+  alternates: {
+    canonical: 'https://qarvan.pk/terms',
+  },
   openGraph: {
     type: 'website',
-    url: '/terms',
+    url: 'https://qarvan.pk/terms',
     title: 'Terms & Conditions | QARVAN',
     description: 'Terms and conditions for ordering from QARVAN Pakistan.',
     images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN Terms & Conditions' }],

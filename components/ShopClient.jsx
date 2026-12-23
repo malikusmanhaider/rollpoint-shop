@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import Link from 'next/link';
+import { Plus, Search } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { ProductCard } from './ProductCard';
 
-export function ShopClient({ initialCategory = 'all', initialQuery = '' }) {
+export function ShopClient({ initialCategory = 'all', initialQuery = '', seoContent = null }) {
   const { categories, products } = useStore();
   const [cat, setCat] = useState(initialCategory);
   const [query, setQuery] = useState(initialQuery);
@@ -36,12 +37,24 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '' }) {
       ? activeCatObj.name
       : 'Shop all products';
 
+  const showSeo = Boolean(seoContent && cat === initialCategory && !query.trim());
+
   return (
     <section className="kv-shop-page">
       <div className="container">
         <div className="kv-shop-hero-tile">
           <p className="kv-kicker">{filtered.length} product{filtered.length !== 1 ? 's' : ''}</p>
           <h1 className="kv-sec-title" style={{ fontSize: 'clamp(2.1rem,4vw,3.4rem)', marginTop: 6 }}>{title}</h1>
+
+          {showSeo && Array.isArray(seoContent.introParagraphs) && seoContent.introParagraphs.length > 0 && (
+            <div className="prose" style={{ marginTop: 14, maxWidth: 880 }}>
+              {seoContent.introParagraphs.map((para, idx) => (
+                <p key={idx} style={{ fontSize: 14.5, lineHeight: 1.65, color: 'var(--ink-2)', marginBottom: idx === seoContent.introParagraphs.length - 1 ? 0 : 10 }}>
+                  {para}
+                </p>
+              ))}
+            </div>
+          )}
 
           <div className="kv-shop-controls">
             <div className="kv-filter-pills" style={{ marginBottom: 0 }}>
@@ -96,6 +109,29 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '' }) {
             </div>
           )}
         </div>
+
+        {showSeo && Array.isArray(seoContent.faqs) && seoContent.faqs.length > 0 && (
+          <section className="kv-checkout-tile" style={{ marginTop: 32 }}>
+            <p className="kv-kicker">// FAQ</p>
+            <h2 className="kv-display" style={{ fontSize: 24, margin: '6px 0 14px' }}>
+              Frequently Asked Questions
+            </h2>
+            <div className="faq">
+              {seoContent.faqs.map((item, idx) => (
+                <details key={idx}>
+                  <summary style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                    <span>{item.q}</span>
+                    <Plus aria-hidden="true" />
+                  </summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+            <p style={{ fontSize: 13.5, color: 'var(--ink-2)', marginTop: 14, marginBottom: 0 }}>
+              Need more details? Check our <Link href="/return-policy" style={{ textDecoration: 'underline', color: 'var(--accent)' }}>Return Policy</Link> or <Link href="/about" style={{ textDecoration: 'underline', color: 'var(--accent)' }}>contact QARVAN support</Link>.
+            </p>
+          </section>
+        )}
       </div>
     </section>
   );

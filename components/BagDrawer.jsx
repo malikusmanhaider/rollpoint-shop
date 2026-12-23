@@ -55,7 +55,7 @@ function FlyingProduct({ item }) {
         transition: 'left 1050ms cubic-bezier(.16,1,.3,1), top 1050ms cubic-bezier(.22,1,.36,1), transform 1050ms cubic-bezier(.16,1,.3,1), opacity 1050ms ease-in',
       }}
     >
-      <img src={item.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 12 }} />
+      <img src={item.image} alt={item.name || ''} style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 12 }} />
     </div>
   );
 }
@@ -77,7 +77,7 @@ export function BagDrawer() {
       >
         <aside className="kv-bag-drawer" onClick={(e) => e.stopPropagation()} aria-label="Shopping bag">
           <div className="kv-bag-head">
-            <h2 className="kv-display" style={{ fontSize: 24, margin: 0 }}>Your bag ({bagCount})</h2>
+            <p className="kv-display" style={{ fontSize: 24, margin: 0 }}>Your bag ({bagCount})</p>
             <button type="button" className="kv-bag-close" onClick={() => setBagOpen(false)} aria-label="Close bag">
               <X style={{ width: 16, height: 16 }} />
             </button>

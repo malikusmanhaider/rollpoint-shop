@@ -72,7 +72,7 @@ export function Header() {
                 <div className="suggest">
                   {desktopMatches.map((p) => (
                     <Link key={p.id} href={`/product/${p.slug}`} onClick={() => setQuery('')}>
-                      <img src={(p.images && p.images[0]) || 'https://picsum.photos/60/60'} alt="" />
+                      <img src={(p.images && p.images[0]) || 'https://picsum.photos/60/60'} alt={p.name} loading="lazy" />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 600 }}>{p.name}</div>
                         <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{formatPKR(p.price)}</div>
@@ -194,7 +194,7 @@ export function Header() {
             <div className="kv-search-overlay-results">
               {overlayMatches.map((p) => (
                 <Link key={p.id} href={`/product/${p.slug}`} onClick={() => setOverlayOpen(false)} className="kv-search-res-item">
-                  <img src={(p.images && p.images[0]) || 'https://picsum.photos/80/80'} alt="" />
+                  <img src={(p.images && p.images[0]) || 'https://picsum.photos/80/80'} alt={p.name} loading="lazy" />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 600, fontSize: 14 }}>{p.name}</div>
                     <div style={{ fontSize: 12, color: 'var(--muted)' }}>{p.categoryName || p.category}</div>

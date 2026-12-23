@@ -231,7 +231,7 @@ export default function CheckoutPage() {
               const vars = Array.isArray(prod?.variations) ? prod.variations : [];
               return (
                 <div key={it.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, paddingBottom: 12, borderBottom: '1px solid var(--line)' }}>
-                  <div className="kv-bag-thumb" style={{ width: 56, height: 56 }}><img src={it.image} alt="" /></div>
+                  <div className="kv-bag-thumb" style={{ width: 56, height: 56 }}><img src={it.image} alt={it.name} loading="lazy" /></div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 600, fontSize: 13.5, lineHeight: 1.3 }}>{it.name}</div>
                     {vars.length > 0 ? (

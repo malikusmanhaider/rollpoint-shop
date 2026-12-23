@@ -13,24 +13,24 @@ const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-br
 const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' });
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono', display: 'swap' });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rollspoint.onrender.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://qarvan.pk';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'QARVAN — Mini Printer, Thermal Rolls & Smart Gadgets in Pakistan',
-  description: 'QARVAN — Mini printers, thermal rolls, quality gadgets, everyday essentials and workspace gear delivered across Pakistan. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
+  title: 'Mini Printer, Thermal Rolls & Gadgets Pakistan | QARVAN',
+  description: 'Shop mini printers, 57mm thermal rolls, mini fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
   openGraph: {
     type: 'website',
     siteName: 'QARVAN',
-    url: siteUrl,
-    title: 'QARVAN — Mini Printer, Thermal Rolls & Smart Gadgets in Pakistan',
-    description: 'Mini printers, thermal rolls, quality gadgets and everyday essentials delivered across Pakistan. Flat Rs. 250 shipping.',
+    url: 'https://qarvan.pk',
+    title: 'Mini Printer, Thermal Rolls & Gadgets Pakistan | QARVAN',
+    description: 'Shop mini printers, 57mm thermal rolls, mini fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
     images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'QARVAN — Mini Printer, Thermal Rolls & Smart Gadgets in Pakistan',
-    description: 'Mini printers, thermal rolls, quality gadgets and everyday essentials delivered across Pakistan.',
+    title: 'Mini Printer, Thermal Rolls & Gadgets Pakistan | QARVAN',
+    description: 'Shop mini printers, 57mm thermal rolls, mini fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping & COD.',
     images: ['/logo/03-square-dark.png'],
   },
   icons: {

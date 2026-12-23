@@ -3,9 +3,12 @@ import Link from 'next/link';
 export const metadata = {
   title: 'Privacy Policy | QARVAN',
   description: 'How QARVAN collects, uses, and protects your order information.',
+  alternates: {
+    canonical: 'https://qarvan.pk/privacy-policy',
+  },
   openGraph: {
     type: 'website',
-    url: '/privacy-policy',
+    url: 'https://qarvan.pk/privacy-policy',
     title: 'Privacy Policy | QARVAN',
     description: 'How QARVAN collects, uses, and protects your order information.',
     images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN Privacy Policy' }],

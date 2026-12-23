@@ -6,10 +6,13 @@ import { useRouter } from 'next/navigation';
 import { Check, ChevronRight, MapPin, MessageCircle, ShieldCheck, ShoppingBag, Star, Truck, X } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { ProductCard, formatPKR } from './ProductCard';
+import { getProductDisplayName, getProductFullDescription } from '@/lib/seo';
 
 export function ProductDetailClient({ product, related = [] }) {
   const router = useRouter();
   const { settings, shippingRate, addToBag, toast } = useStore();
+  const displayName = getProductDisplayName(product);
+  const fullDescription = getProductFullDescription(product);
   const images = (product.images && product.images.length > 0) ? product.images : ['https://picsum.photos/640/640'];
   const variations = Array.isArray(product.variations) ? product.variations : [];
 
@@ -128,7 +131,7 @@ export function ProductDetailClient({ product, related = [] }) {
           <ChevronRight style={{ width: 14, height: 14 }} />
           <Link href={`/category/${product.category}`}>{product.categoryName || product.category}</Link>
           <ChevronRight style={{ width: 14, height: 14 }} />
-          <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{product.name}</span>
+          <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{displayName}</span>
         </nav>
 
         <div className="kv-pdp-grid">
@@ -151,7 +154,9 @@ export function ProductDetailClient({ product, related = [] }) {
                   <div key={i} className="kv-pdp-slide">
                     <img
                       src={i === 0 && selectedVar?.image && !images.includes(selectedVar.image) ? selectedVar.image : src}
-                      alt={`${product.name} ${i + 1}`}
+                      alt={`${displayName} — image ${i + 1}`}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={i === 0 ? 'high' : undefined}
                     />
                   </div>
                 ))}
@@ -171,7 +176,7 @@ export function ProductDetailClient({ product, related = [] }) {
                     onClick={() => goToImage(i)}
                     aria-label={`View image ${i + 1}`}
                   >
-                    <img src={src} alt="" loading="lazy" />
+                    <img src={src} alt={`${displayName} thumbnail ${i + 1}`} loading="lazy" />
                   </button>
                 ))}
                 {!thumbsExpanded && images.length > 5 && (
@@ -184,7 +189,7 @@ export function ProductDetailClient({ product, related = [] }) {
                     }}
                     aria-label={`Show ${images.length - 4} more images`}
                   >
-                    <img src={images[4]} alt="" loading="lazy" />
+                    <img src={images[4]} alt={`${displayName} thumbnail 5`} loading="lazy" />
                     <span className="kv-pdp-more-overlay">+{images.length - 4}</span>
                   </button>
                 )}
@@ -203,7 +208,7 @@ export function ProductDetailClient({ product, related = [] }) {
                 </a>
               </div>
 
-              <h1 className="kv-display" style={{ fontSize: 'clamp(1.75rem,3.2vw,2.7rem)', margin: '10px 0 0', lineHeight: 1.12 }}>{product.name}</h1>
+              <h1 className="kv-display" style={{ fontSize: 'clamp(1.75rem,3.2vw,2.7rem)', margin: '10px 0 0', lineHeight: 1.12 }}>{displayName}</h1>
             </div>
 
             {/* Separate Price Box */}
@@ -268,7 +273,7 @@ export function ProductDetailClient({ product, related = [] }) {
                         className={`kv-var-pill ${varIdx === idx ? 'active' : ''}`}
                         onClick={() => handleSelectVar(idx)}
                       >
-                        {v.image && <img src={v.image} alt={v.name} className="kv-var-thumb" />}
+                        {v.image && <img src={v.image} alt={`${displayName} - ${v.name}`} className="kv-var-thumb" loading="lazy" />}
                         <span>{v.name}</span>
                       </button>
                     ))}
@@ -329,9 +334,12 @@ export function ProductDetailClient({ product, related = [] }) {
           <div>
             <h2 className="kv-display" style={{ fontSize: 24, marginBottom: 14 }}>Description</h2>
             <div className="prose">
-              {(product.description || product.shortDescription || '').split('\n\n').map((t, i) => (
+              {fullDescription.split('\n\n').map((t, i) => (
                 <p key={i}>{renderInlineBold(t)}</p>
               ))}
+              <p style={{ marginTop: 10 }}>
+                Explore more in <Link href={`/category/${product.category}`} style={{ textDecoration: 'underline', color: 'var(--accent)', fontWeight: 500 }}>{product.categoryName || product.category}</Link>.
+              </p>
             </div>
           </div>
           <div>
@@ -443,11 +451,11 @@ export function ProductDetailClient({ product, related = [] }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <img
                 src={selectedVar?.image || images[0]}
-                alt={product.name}
+                alt={displayName}
                 style={{ width: 64, height: 64, borderRadius: 14, objectFit: 'cover', background: 'var(--paper)', flexShrink: 0 }}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>{product.name}</div>
+                <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>{displayName}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
                   <span className="kv-mono" style={{ fontWeight: 700, fontSize: 17, color: 'var(--accent)' }}>{formatPKR(activePrice)}</span>
                   {activeOldPrice ? <s className="kv-mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{formatPKR(activeOldPrice)}</s> : null}

@@ -3,9 +3,12 @@ import Link from 'next/link';
 export const metadata = {
   title: 'Return & Refund Policy | QARVAN',
   description: '7-day return, replacement, and refund policy for QARVAN Pakistan.',
+  alternates: {
+    canonical: 'https://qarvan.pk/return-policy',
+  },
   openGraph: {
     type: 'website',
-    url: '/return-policy',
+    url: 'https://qarvan.pk/return-policy',
     title: 'Return & Refund Policy | QARVAN',
     description: '7-day return, replacement, and refund policy for QARVAN Pakistan.',
     images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN Return Policy' }],
