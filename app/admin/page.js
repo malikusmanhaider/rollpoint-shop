@@ -38,6 +38,8 @@ export default function AdminPage() {
   const [orderModal, setOrderModal] = useState(null); // null or order object
   const [catName, setCatName] = useState('');
   const [catImg, setCatImg] = useState('');
+  const [catModal, setCatModal] = useState(null); // null or { oldSlug, name, tagline, image }
+  const [catUploading, setCatUploading] = useState(false);
   const [orderStatusFilter, setOrderStatusFilter] = useState('All');
   const [themeCfg, setThemeCfg] = useState(DEFAULT_THEME);
 
@@ -601,40 +603,88 @@ export default function AdminPage() {
                 </div>
                 <div className="kv-input-wrap" style={{ flex: 1, minWidth: 220 }}>
                   <label>Image URL</label>
-                  <input value={catImg} onChange={(e) => setCatImg(e.target.value)} placeholder="https://..." />
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    {catImg && (
+                      <img src={catImg} alt="New category preview" style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--line)', flexShrink: 0 }} />
+                    )}
+                    <input value={catImg} onChange={(e) => setCatImg(e.target.value)} placeholder="https://..." style={{ flex: 1, minWidth: 120 }} />
+                    <label className="kv-btn-outline" style={{ padding: '9px 12px', fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                      <Upload style={{ width: 14, height: 14 }} /> Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const url = await handleUploadImage(file);
+                            setCatImg(url);
+                            toast('Category image uploaded!', 'success');
+                          } catch (err) {
+                            toast(err.message, 'error');
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
                 <button type="submit" className="kv-btn-dark">Add Category</button>
               </form>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 14 }}>
               {categories.map((c) => (
-                <div key={c.slug} className="admin-card" style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <div style={{ fontWeight: 700 }}>{c.name}</div>
-                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>{c.count} products</div>
+                <div key={c.slug} className="admin-card" style={{ padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+                    <div style={{ width: 62, height: 62, borderRadius: 12, overflow: 'hidden', background: 'var(--paper)', border: '1px solid var(--line)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      {c.image ? (
+                        <img src={c.image} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        <span style={{ fontSize: 10.5, color: 'var(--muted)' }}>No img</span>
+                      )}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>{c.count} product{c.count !== 1 ? 's' : ''}</div>
+                      {c.tagline ? (
+                        <div style={{ fontSize: 11.5, color: 'var(--ink-2)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.tagline}</div>
+                      ) : null}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className="kv-btn-outline"
-                    style={{ padding: '6px 10px', color: '#b23a27' }}
-                    onClick={async () => {
-                      if (!confirm(`Delete category ${c.name}?`)) return;
-                      const res = await fetch('/api/products/categories', {
-                        method: 'DELETE',
-                        headers: { 'Content-Type': 'application/json' },
-                        credentials: 'include',
-                        body: JSON.stringify({ slug: c.slug, action: 'delete' }),
-                      }).then((r) => r.json());
-                      if (res.ok) {
-                        loadTabData('categories');
-                        refreshStoreData();
-                        toast('Category deleted', 'success');
-                      } else toast(res.error || 'Error', 'error');
-                    }}
-                  >
-                    <Trash2 style={{ width: 14, height: 14 }} />
-                  </button>
+                  <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ padding: '6px 10px', fontSize: 12 }}
+                      title="Edit category / change image"
+                      onClick={() => setCatModal({ oldSlug: c.slug, name: c.name, tagline: c.tagline || '', image: c.image || '' })}
+                    >
+                      <Pencil style={{ width: 14, height: 14 }} />
+                    </button>
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ padding: '6px 10px', color: '#b23a27' }}
+                      title="Delete category"
+                      onClick={async () => {
+                        if (!confirm(`Delete category ${c.name}?`)) return;
+                        const res = await fetch('/api/products/categories', {
+                          method: 'DELETE',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({ slug: c.slug, action: 'delete' }),
+                        }).then((r) => r.json());
+                        if (res.ok) {
+                          loadTabData('categories');
+                          refreshStoreData();
+                          toast('Category deleted', 'success');
+                        } else toast(res.error || 'Error', 'error');
+                      }}
+                    >
+                      <Trash2 style={{ width: 14, height: 14 }} />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1503,6 +1553,121 @@ export default function AdminPage() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
               <button type="button" className="kv-btn-dark" onClick={() => setOrderModal(null)}>Close</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT CATEGORY MODAL */}
+      {catModal && (
+        <div className="admin-modal-overlay show" onClick={() => setCatModal(null)} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', padding: 28 }}>
+            <h2 className="kv-display" style={{ fontSize: 24, margin: '0 0 18px' }}>Edit Category</h2>
+            <form
+              style={{ display: 'grid', gap: 14 }}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch('/api/products/categories', {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({
+                    oldSlug: catModal.oldSlug,
+                    name: catModal.name,
+                    tagline: catModal.tagline || '',
+                    image: catModal.image || '',
+                  }),
+                }).then((r) => r.json());
+                if (res.ok) {
+                  setCatModal(null);
+                  loadTabData('categories');
+                  refreshStoreData();
+                  toast('Category updated!', 'success');
+                } else {
+                  toast(res.error || 'Failed to update category', 'error');
+                }
+              }}
+            >
+              <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ width: 108, height: 108, borderRadius: 16, overflow: 'hidden', background: 'var(--paper)', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  {catModal.image ? (
+                    <img src={catModal.image} alt={catModal.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>No image</span>
+                  )}
+                </div>
+                <div style={{ display: 'grid', gap: 8, flex: 1, minWidth: 180 }}>
+                  <label className="kv-btn-dark" style={{ padding: '9px 14px', fontSize: 12.5, cursor: catUploading ? 'wait' : 'pointer', justifyContent: 'center', width: 'fit-content' }}>
+                    <Upload style={{ width: 14, height: 14 }} /> {catUploading ? 'Uploading…' : 'Upload New Image'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={catUploading}
+                      style={{ display: 'none' }}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setCatUploading(true);
+                        try {
+                          const url = await handleUploadImage(file);
+                          setCatModal((prev) => (prev ? { ...prev, image: url } : prev));
+                          toast('Image uploaded! Click Save Changes.', 'success');
+                        } catch (err) {
+                          toast(err.message, 'error');
+                        } finally {
+                          setCatUploading(false);
+                          e.target.value = '';
+                        }
+                      }}
+                    />
+                  </label>
+                  {catModal.image && (
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ padding: '6px 12px', fontSize: 12, color: '#b23a27', width: 'fit-content' }}
+                      onClick={() => setCatModal({ ...catModal, image: '' })}
+                    >
+                      Remove Image
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="kv-input-wrap">
+                <label>Image URL</label>
+                <input
+                  value={catModal.image}
+                  onChange={(e) => setCatModal({ ...catModal, image: e.target.value })}
+                  placeholder="https://..."
+                />
+              </div>
+
+              <div className="kv-input-wrap">
+                <label>Category Name *</label>
+                <input
+                  value={catModal.name}
+                  onChange={(e) => setCatModal({ ...catModal, name: e.target.value })}
+                  required
+                />
+                <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                  Sirf picture change karni ho to naam wahi rehne dein taake URL na badle.
+                </span>
+              </div>
+
+              <div className="kv-input-wrap">
+                <label>Tagline (optional)</label>
+                <input
+                  value={catModal.tagline}
+                  onChange={(e) => setCatModal({ ...catModal, tagline: e.target.value })}
+                  placeholder="Short description..."
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+                <button type="button" className="kv-btn-outline" onClick={() => setCatModal(null)}>Cancel</button>
+                <button type="submit" className="kv-btn-dark" disabled={catUploading}>Save Changes</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
