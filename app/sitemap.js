@@ -16,7 +16,7 @@ export default async function sitemap() {
   try {
     await connectDB();
     const [products, categories] = await Promise.all([
-      Product.find({ isPublished: true }).select('slug updatedAt').lean(),
+      Product.find({ isPublished: true }).select('slug category updatedAt').lean(),
       Category.find().select('slug updatedAt').lean(),
     ]);
 
