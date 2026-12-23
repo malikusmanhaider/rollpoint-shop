@@ -14,9 +14,9 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const includeAll = searchParams.get('includeAll') === 'true';
 
-    const [dbCategories, products] = await Promise.all([
+    const [dbCategories, allProducts] = await Promise.all([
       Category.find().sort({ createdAt: 1 }).lean(),
-      Product.find(includeAll ? {} : { isPublished: true }).select('category categoryName').lean(),
+      Product.find().select('category categoryName isPublished').lean(),
     ]);
 
     const categoryMap = new Map();
@@ -26,25 +26,38 @@ export async function GET(request) {
         name: c.name,
         tagline: c.tagline || '',
         image: c.image || '',
+        isPublished: c.isPublished !== false,
         count: 0,
+        totalCount: 0,
+        hiddenCount: 0,
       });
     });
 
-    products.forEach((p) => {
+    allProducts.forEach((p) => {
+      const pub = p.isPublished !== false;
       if (categoryMap.has(p.category)) {
-        categoryMap.get(p.category).count += 1;
-      } else if (p.category) {
+        const entry = categoryMap.get(p.category);
+        entry.totalCount += 1;
+        if (pub) entry.count += 1;
+        else entry.hiddenCount += 1;
+      } else if (p.category && (includeAll || pub)) {
         categoryMap.set(p.category, {
           slug: p.category,
           name: p.categoryName || p.category.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
           tagline: '',
           image: '',
-          count: 1,
+          isPublished: true,
+          count: pub ? 1 : 0,
+          totalCount: 1,
+          hiddenCount: pub ? 0 : 1,
         });
       }
     });
 
-    const categories = Array.from(categoryMap.values());
+    const categories = Array.from(categoryMap.values()).filter((c) =>
+      includeAll ? true : c.isPublished !== false
+    );
+
     return NextResponse.json(
       { ok: true, categories },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } }
@@ -78,6 +91,7 @@ export async function POST(request) {
       slug,
       tagline: String(tagline || '').trim(),
       image: String(image || '').trim(),
+      isPublished: true,
     });
     return NextResponse.json({ ok: true, category }, { status: 201 });
   } catch (err) {
@@ -91,24 +105,76 @@ export async function PUT(request) {
 
   try {
     const body = await request.json().catch(() => ({}));
-    const { oldSlug, name, tagline, image } = body;
-    if (!oldSlug || !name) {
-      return NextResponse.json({ ok: false, error: 'oldSlug and name are required.' }, { status: 400 });
+    const { oldSlug, slug: bodySlug, name, tagline, image, isPublished, togglePublish, action, targetCategorySlug, restoreProducts } = body;
+    const lookupSlug = oldSlug || bodySlug;
+    if (!lookupSlug) {
+      return NextResponse.json({ ok: false, error: 'oldSlug is required.' }, { status: 400 });
     }
 
     await connectDB();
+    const category = await Category.findOne({ slug: lookupSlug });
+    if (!category) return NextResponse.json({ ok: false, error: 'Category not found.' }, { status: 404 });
+
+    // Visibility ON/OFF toggle mode (with optional hideProducts / shift / restoreProducts)
+    if (togglePublish || (typeof isPublished === 'boolean' && name === undefined)) {
+      const nextPublished = typeof isPublished === 'boolean' ? isPublished : !(category.isPublished !== false);
+      let affectedProducts = 0;
+
+      if (!nextPublished) {
+        if (action === 'shift') {
+          if (!targetCategorySlug || targetCategorySlug === lookupSlug) {
+            return NextResponse.json({ ok: false, error: 'Choose a valid destination category.' }, { status: 400 });
+          }
+          const target = await Category.findOne({ slug: targetCategorySlug }).lean();
+          if (!target) {
+            return NextResponse.json({ ok: false, error: 'Destination category not found.' }, { status: 404 });
+          }
+          const res = await Product.updateMany(
+            { category: lookupSlug },
+            { $set: { category: targetCategorySlug, categoryName: target.name } }
+          );
+          affectedProducts = res.modifiedCount || 0;
+        } else if (action === 'hideProducts') {
+          const res = await Product.updateMany(
+            { category: lookupSlug },
+            { $set: { isPublished: false } }
+          );
+          affectedProducts = res.modifiedCount || 0;
+        }
+      } else if (restoreProducts) {
+        const res = await Product.updateMany(
+          { category: lookupSlug },
+          { $set: { isPublished: true } }
+        );
+        affectedProducts = res.modifiedCount || 0;
+      }
+
+      category.isPublished = nextPublished;
+      await category.save();
+
+      return NextResponse.json({
+        ok: true,
+        isPublished: nextPublished,
+        affectedProducts,
+        category,
+      });
+    }
+
+    if (!name || !String(name).trim()) {
+      return NextResponse.json({ ok: false, error: 'name is required.' }, { status: 400 });
+    }
+
     const trimmedName = String(name).trim();
     const newSlug = slugify(trimmedName);
-    const category = await Category.findOne({ slug: oldSlug });
-    if (!category) return NextResponse.json({ ok: false, error: 'Category not found.' }, { status: 404 });
 
     category.name = trimmedName;
     category.slug = newSlug;
     category.tagline = String(tagline || '').trim();
     if (image !== undefined) category.image = String(image || '').trim();
+    if (typeof isPublished === 'boolean') category.isPublished = isPublished;
     await category.save();
 
-    await Product.updateMany({ category: oldSlug }, { $set: { category: newSlug, categoryName: trimmedName } });
+    await Product.updateMany({ category: lookupSlug }, { $set: { category: newSlug, categoryName: trimmedName } });
     return NextResponse.json({ ok: true, category });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err.message || 'Failed to update category.' }, { status: 500 });
@@ -153,4 +219,3 @@ export async function DELETE(request) {
     return NextResponse.json({ ok: false, error: 'Failed to delete category.' }, { status: 500 });
   }
 }
-

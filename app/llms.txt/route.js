@@ -21,8 +21,10 @@ export async function GET() {
       Product.find({ isPublished: true }).sort({ featured: -1, createdAt: -1 }).lean(),
       Setting.findOne({ key: 'main_settings' }).lean(),
     ]);
-    categories = catsDocs || [];
-    products = prodsDocs || [];
+    const hiddenSlugs = new Set((catsDocs || []).filter((c) => c.isPublished === false).map((c) => c.slug));
+    products = (prodsDocs || []).filter((p) => !hiddenSlugs.has(p.category));
+    const activeSlugs = new Set(products.map((p) => p.category));
+    categories = (catsDocs || []).filter((c) => c.isPublished !== false && activeSlugs.has(c.slug));
     if (settingsDoc?.shippingRate) shippingRate = settingsDoc.shippingRate;
     if (settingsDoc?.whatsappNumber) whatsappNumber = settingsDoc.whatsappNumber;
   } catch {

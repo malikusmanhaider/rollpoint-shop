@@ -51,23 +51,29 @@ async function getInitialStoreData() {
       Product.find({ isPublished: true }).sort({ featured: -1, rating: -1, createdAt: -1 }).lean(),
     ]);
 
+    const hiddenSlugs = new Set(catsDocs.filter((c) => c.isPublished === false).map((c) => c.slug));
+    const visibleProds = prodsDocs.filter((p) => !hiddenSlugs.has(p.category));
+
     const countMap = new Map();
-    prodsDocs.forEach((p) => {
+    visibleProds.forEach((p) => {
       countMap.set(p.category, (countMap.get(p.category) || 0) + 1);
     });
 
-    const categories = catsDocs.map((c) => ({
-      slug: c.slug,
-      name: c.name,
-      tagline: c.tagline || '',
-      image: c.image || '',
-      count: countMap.get(c.slug) || 0,
-    }));
+    const categories = catsDocs
+      .filter((c) => c.isPublished !== false)
+      .map((c) => ({
+        slug: c.slug,
+        name: c.name,
+        tagline: c.tagline || '',
+        image: c.image || '',
+        isPublished: true,
+        count: countMap.get(c.slug) || 0,
+      }));
 
     return {
       settings: settingsDoc ? sanitizeSettingsObject(JSON.parse(JSON.stringify(settingsDoc))) : {},
       categories: JSON.parse(JSON.stringify(categories)),
-      products: JSON.parse(JSON.stringify(prodsDocs)),
+      products: JSON.parse(JSON.stringify(visibleProds)),
     };
   } catch {
     return { settings: {}, categories: [], products: [] };

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import Product from '@/lib/models/Product';
+import Category from '@/lib/models/Category';
 import { getAdminFromRequest } from '@/lib/auth';
 import { slugify } from '@/lib/helpers';
 
@@ -17,8 +18,21 @@ export async function GET(request) {
     const sort = searchParams.get('sort') || 'featured';
     const limit = parseInt(searchParams.get('limit') || '0', 10);
 
+    const hiddenCats = await Category.find({ isPublished: false }).select('slug').lean();
+    const hiddenSlugs = hiddenCats.map((c) => c.slug);
+
     const query = { isPublished: true };
-    if (category) query.category = category;
+    if (category) {
+      if (hiddenSlugs.includes(category)) {
+        return NextResponse.json(
+          { ok: true, count: 0, products: [] },
+          { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+        );
+      }
+      query.category = category;
+    } else if (hiddenSlugs.length > 0) {
+      query.category = { $nin: hiddenSlugs };
+    }
     if (inStockOnly) query.stock = { $gt: 0 };
     if (featuredOnly) query.featured = true;
     if (q && q.trim()) {

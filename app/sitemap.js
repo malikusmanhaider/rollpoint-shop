@@ -17,12 +17,14 @@ export default async function sitemap() {
     await connectDB();
     const [products, categories] = await Promise.all([
       Product.find({ isPublished: true }).select('slug category updatedAt').lean(),
-      Category.find().select('slug updatedAt').lean(),
+      Category.find().select('slug isPublished updatedAt').lean(),
     ]);
 
-    const activeSlugs = new Set(products.map((p) => p.category));
+    const hiddenSlugs = new Set(categories.filter((c) => c.isPublished === false).map((c) => c.slug));
+    const visibleProducts = products.filter((p) => !hiddenSlugs.has(p.category));
+    const activeSlugs = new Set(visibleProducts.map((p) => p.category));
     const categoryRoutes = categories
-      .filter((c) => activeSlugs.has(c.slug))
+      .filter((c) => c.isPublished !== false && activeSlugs.has(c.slug))
       .map((c) => ({
         url: `${baseUrl}/category/${c.slug}`,
         lastModified: c.updatedAt || new Date(),
@@ -30,7 +32,7 @@ export default async function sitemap() {
         priority: 0.7,
       }));
 
-    const productRoutes = products.map((p) => ({
+    const productRoutes = visibleProducts.map((p) => ({
       url: `${baseUrl}/product/${p.slug}`,
       lastModified: p.updatedAt || new Date(),
       changeFrequency: 'weekly',

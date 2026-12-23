@@ -24,10 +24,14 @@ export async function generateMetadata({ params }) {
     productCount = count;
     if (cat) {
       label = cat.name || fallbackLabel;
-      if (!seo?.description && count > 0 && cat.tagline) {
-        description = `${cat.tagline}. Order online in Pakistan at QARVAN with flat Rs. 250 shipping and Cash on Delivery.`;
+      if (cat.isPublished === false) {
+        productCount = 0;
+      } else {
+        if (!seo?.description && count > 0 && cat.tagline) {
+          description = `${cat.tagline}. Order online in Pakistan at QARVAN with flat Rs. 250 shipping and Cash on Delivery.`;
+        }
+        if (cat.image && count > 0) image = cat.image;
       }
-      if (cat.image && count > 0) image = cat.image;
     }
   } catch {
     // Fallback to slug-based metadata
@@ -69,11 +73,11 @@ export default async function CategoryPage({ params }) {
   try {
     await connectDB();
     const [cat, count] = await Promise.all([
-      Category.findOne({ slug }).select('name').lean(),
+      Category.findOne({ slug }).select('name isPublished').lean(),
       Product.countDocuments({ category: slug, isPublished: true }),
     ]);
     if (cat?.name) label = cat.name;
-    productCount = count;
+    productCount = cat?.isPublished === false ? 0 : count;
   } catch {
     // Fallback label
   }

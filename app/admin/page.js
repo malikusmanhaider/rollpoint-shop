@@ -39,6 +39,7 @@ export default function AdminPage() {
   const [catName, setCatName] = useState('');
   const [catImg, setCatImg] = useState('');
   const [catModal, setCatModal] = useState(null); // null or { oldSlug, name, tagline, image }
+  const [catHideModal, setCatHideModal] = useState(null); // null or { category, mode, action, targetCategorySlug, restoreProducts }
   const [catUploading, setCatUploading] = useState(false);
   const [orderStatusFilter, setOrderStatusFilter] = useState('All');
   const [themeCfg, setThemeCfg] = useState(DEFAULT_THEME);
@@ -633,60 +634,144 @@ export default function AdminPage() {
               </form>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 14 }}>
-              {categories.map((c) => (
-                <div key={c.slug} className="admin-card" style={{ padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
-                    <div style={{ width: 62, height: 62, borderRadius: 12, overflow: 'hidden', background: 'var(--paper)', border: '1px solid var(--line)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {c.image ? (
-                        <img src={c.image} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      ) : (
-                        <span style={{ fontSize: 10.5, color: 'var(--muted)' }}>No img</span>
-                      )}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 14 }}>
+              {categories.map((c) => {
+                const isLive = c.isPublished !== false;
+                const totalProds = c.totalCount ?? c.count ?? 0;
+                const hiddenProds = c.hiddenCount ?? 0;
+                const handleToggleCat = async () => {
+                  if (isLive) {
+                    if (totalProds > 0) {
+                      const otherCats = categories.filter((o) => o.slug !== c.slug && o.isPublished !== false);
+                      setCatHideModal({
+                        category: c,
+                        mode: 'hide',
+                        action: 'hideProducts',
+                        targetCategorySlug: otherCats[0]?.slug || '',
+                        restoreProducts: false,
+                      });
+                      return;
+                    }
+                    const res = await fetch('/api/products/categories', {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({ oldSlug: c.slug, isPublished: false, action: 'hideProducts' }),
+                    }).then((r) => r.json());
+                    if (res.ok) {
+                      loadTabData('categories');
+                      refreshStoreData();
+                      toast(`Category "${c.name}" hidden`, 'success');
+                    } else toast(res.error || 'Failed', 'error');
+                  } else {
+                    if (hiddenProds > 0) {
+                      setCatHideModal({
+                        category: c,
+                        mode: 'show',
+                        action: 'restore',
+                        targetCategorySlug: '',
+                        restoreProducts: true,
+                      });
+                      return;
+                    }
+                    const res = await fetch('/api/products/categories', {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({ oldSlug: c.slug, isPublished: true }),
+                    }).then((r) => r.json());
+                    if (res.ok) {
+                      loadTabData('categories');
+                      refreshStoreData();
+                      toast(`Category "${c.name}" is now Live!`, 'success');
+                    } else toast(res.error || 'Failed', 'error');
+                  }
+                };
+                return (
+                <div
+                  key={c.slug}
+                  className="admin-card"
+                  style={{
+                    padding: 16,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                    opacity: isLive ? 1 : 0.72,
+                    border: isLive ? undefined : '1px dashed var(--line-2)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+                      <div style={{ width: 62, height: 62, borderRadius: 12, overflow: 'hidden', background: 'var(--paper)', border: '1px solid var(--line)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+                        {c.image ? (
+                          <img src={c.image} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          <span style={{ fontSize: 10.5, color: 'var(--muted)' }}>No img</span>
+                        )}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                          {c.count} live{hiddenProds > 0 ? ` · ${hiddenProds} hidden` : ''}
+                        </div>
+                        {c.tagline ? (
+                          <div style={{ fontSize: 11.5, color: 'var(--ink-2)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.tagline}</div>
+                        ) : null}
+                      </div>
                     </div>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>{c.count} product{c.count !== 1 ? 's' : ''}</div>
-                      {c.tagline ? (
-                        <div style={{ fontSize: 11.5, color: 'var(--ink-2)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.tagline}</div>
-                      ) : null}
+                    <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        className="kv-btn-outline"
+                        style={{ padding: '6px 10px', fontSize: 12 }}
+                        title="Edit category / change image"
+                        onClick={() => setCatModal({ oldSlug: c.slug, name: c.name, tagline: c.tagline || '', image: c.image || '' })}
+                      >
+                        <Pencil style={{ width: 14, height: 14 }} />
+                      </button>
+                      <button
+                        type="button"
+                        className="kv-btn-outline"
+                        style={{ padding: '6px 10px', color: '#b23a27' }}
+                        title="Delete category"
+                        onClick={async () => {
+                          if (!confirm(`Delete category ${c.name}?`)) return;
+                          const res = await fetch('/api/products/categories', {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            body: JSON.stringify({ slug: c.slug, action: 'delete' }),
+                          }).then((r) => r.json());
+                          if (res.ok) {
+                            loadTabData('categories');
+                            refreshStoreData();
+                            toast('Category deleted', 'success');
+                          } else toast(res.error || 'Error', 'error');
+                        }}
+                      >
+                        <Trash2 style={{ width: 14, height: 14 }} />
+                      </button>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--line)', paddingTop: 10 }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: isLive ? '#23784b' : '#b23a27' }}>
+                      {isLive ? 'Visible in store' : 'Hidden from store'}
+                    </span>
                     <button
                       type="button"
-                      className="kv-btn-outline"
-                      style={{ padding: '6px 10px', fontSize: 12 }}
-                      title="Edit category / change image"
-                      onClick={() => setCatModal({ oldSlug: c.slug, name: c.name, tagline: c.tagline || '', image: c.image || '' })}
+                      className={`kv-pub-toggle ${isLive ? 'on' : ''}`}
+                      onClick={handleToggleCat}
+                      role="switch"
+                      aria-checked={isLive}
+                      title={isLive ? 'Hide category' : 'Show category'}
                     >
-                      <Pencil style={{ width: 14, height: 14 }} />
-                    </button>
-                    <button
-                      type="button"
-                      className="kv-btn-outline"
-                      style={{ padding: '6px 10px', color: '#b23a27' }}
-                      title="Delete category"
-                      onClick={async () => {
-                        if (!confirm(`Delete category ${c.name}?`)) return;
-                        const res = await fetch('/api/products/categories', {
-                          method: 'DELETE',
-                          headers: { 'Content-Type': 'application/json' },
-                          credentials: 'include',
-                          body: JSON.stringify({ slug: c.slug, action: 'delete' }),
-                        }).then((r) => r.json());
-                        if (res.ok) {
-                          loadTabData('categories');
-                          refreshStoreData();
-                          toast('Category deleted', 'success');
-                        } else toast(res.error || 'Error', 'error');
-                      }}
-                    >
-                      <Trash2 style={{ width: 14, height: 14 }} />
+                      <span className="kv-pub-track"><span className="kv-pub-knob" /></span>
+                      <span className="kv-pub-label">{isLive ? 'ON' : 'OFF'}</span>
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -1671,6 +1756,158 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+
+      {/* HIDE / SHOW CATEGORY MODAL */}
+      {catHideModal && (() => {
+        const c = catHideModal.category;
+        const otherCats = categories.filter((o) => o.slug !== c.slug && o.isPublished !== false);
+        const totalProds = c.totalCount ?? c.count ?? 0;
+        const hiddenProds = c.hiddenCount ?? 0;
+        return (
+          <div className="admin-modal-overlay show" onClick={() => setCatHideModal(null)} style={{ position: 'fixed', inset: 0, zIndex: 210, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+            <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 460, padding: 26 }}>
+              {catHideModal.mode === 'hide' ? (
+                <>
+                  <h2 className="kv-display" style={{ fontSize: 22, margin: '0 0 8px' }}>Hide “{c.name}”</h2>
+                  <p style={{ fontSize: 13.5, color: 'var(--ink-2)', margin: '0 0 16px' }}>
+                    Is category mein <strong>{totalProds} product{totalProds !== 1 ? 's' : ''}</strong> hain. Hide karte waqt kya karna hai?
+                  </p>
+                  <div style={{ display: 'grid', gap: 10, marginBottom: 18 }}>
+                    <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 12, borderRadius: 12, border: `1.5px solid ${catHideModal.action === 'hideProducts' ? 'var(--ink)' : 'var(--line)'}`, cursor: 'pointer', background: 'var(--paper)' }}>
+                      <input
+                        type="radio"
+                        name="catHideAction"
+                        checked={catHideModal.action === 'hideProducts'}
+                        onChange={() => setCatHideModal({ ...catHideModal, action: 'hideProducts' })}
+                        style={{ marginTop: 3 }}
+                      />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 13.5 }}>Hide category &amp; all its products</div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>Category aur us ke saare products store se temporarily hide ho jayenge.</div>
+                      </div>
+                    </label>
+
+                    <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 12, borderRadius: 12, border: `1.5px solid ${catHideModal.action === 'shift' ? 'var(--ink)' : 'var(--line)'}`, cursor: otherCats.length ? 'pointer' : 'not-allowed', opacity: otherCats.length ? 1 : 0.55, background: 'var(--paper)' }}>
+                      <input
+                        type="radio"
+                        name="catHideAction"
+                        disabled={!otherCats.length}
+                        checked={catHideModal.action === 'shift'}
+                        onChange={() => setCatHideModal({ ...catHideModal, action: 'shift', targetCategorySlug: catHideModal.targetCategorySlug || otherCats[0]?.slug || '' })}
+                        style={{ marginTop: 3 }}
+                      />
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: 13.5 }}>Hide category &amp; shift products to another category</div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: catHideModal.action === 'shift' ? 8 : 0 }}>
+                          Products live rahenge aur neeche selected category mein move ho jayenge.
+                        </div>
+                        {catHideModal.action === 'shift' && otherCats.length > 0 && (
+                          <select
+                            value={catHideModal.targetCategorySlug}
+                            onChange={(e) => setCatHideModal({ ...catHideModal, targetCategorySlug: e.target.value })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 13 }}
+                          >
+                            {otherCats.map((o) => (
+                              <option key={o.slug} value={o.slug}>{o.name}</option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+                    </label>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                    <button type="button" className="kv-btn-outline" onClick={() => setCatHideModal(null)}>Cancel</button>
+                    <button
+                      type="button"
+                      className="kv-btn-dark"
+                      onClick={async () => {
+                        if (catHideModal.action === 'shift' && !catHideModal.targetCategorySlug) {
+                          toast('Please select a destination category.', 'error');
+                          return;
+                        }
+                        const res = await fetch('/api/products/categories', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({
+                            oldSlug: c.slug,
+                            isPublished: false,
+                            action: catHideModal.action,
+                            targetCategorySlug: catHideModal.action === 'shift' ? catHideModal.targetCategorySlug : undefined,
+                          }),
+                        }).then((r) => r.json());
+                        if (res.ok) {
+                          setCatHideModal(null);
+                          loadTabData('categories');
+                          refreshStoreData();
+                          toast(
+                            catHideModal.action === 'shift'
+                              ? `Category hidden & ${res.affectedProducts || 0} product(s) shifted!`
+                              : `Category & ${res.affectedProducts || 0} product(s) hidden!`,
+                            'success'
+                          );
+                        } else toast(res.error || 'Failed', 'error');
+                      }}
+                    >
+                      Confirm Hide
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="kv-display" style={{ fontSize: 22, margin: '0 0 8px' }}>Turn ON “{c.name}”</h2>
+                  <p style={{ fontSize: 13.5, color: 'var(--ink-2)', margin: '0 0 14px' }}>
+                    Is category mein <strong>{hiddenProds} hidden product{hiddenProds !== 1 ? 's' : ''}</strong> hain.
+                  </p>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, border: '1px solid var(--line)', background: 'var(--paper)', marginBottom: 18, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={catHideModal.restoreProducts}
+                      onChange={(e) => setCatHideModal({ ...catHideModal, restoreProducts: e.target.checked })}
+                      style={{ width: 17, height: 17 }}
+                    />
+                    <span style={{ fontSize: 13.5, fontWeight: 600 }}>
+                      Sath hi saare {hiddenProds} hidden product{hiddenProds !== 1 ? 's' : ''} bhi ON (visible) kar dein
+                    </span>
+                  </label>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                    <button type="button" className="kv-btn-outline" onClick={() => setCatHideModal(null)}>Cancel</button>
+                    <button
+                      type="button"
+                      className="kv-btn-dark"
+                      onClick={async () => {
+                        const res = await fetch('/api/products/categories', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({
+                            oldSlug: c.slug,
+                            isPublished: true,
+                            restoreProducts: catHideModal.restoreProducts,
+                          }),
+                        }).then((r) => r.json());
+                        if (res.ok) {
+                          setCatHideModal(null);
+                          loadTabData('categories');
+                          refreshStoreData();
+                          toast(
+                            catHideModal.restoreProducts
+                              ? `Category & ${res.affectedProducts || 0} product(s) are now Live!`
+                              : `Category "${c.name}" is now Live!`,
+                            'success'
+                          );
+                        } else toast(res.error || 'Failed', 'error');
+                      }}
+                    >
+                      Turn ON Category
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
