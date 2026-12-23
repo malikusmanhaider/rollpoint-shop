@@ -38,6 +38,9 @@ export const metadata = {
     icon: '/logo/01-icon-dark.png',
     apple: '/logo/01-icon-dark.png',
   },
+  other: {
+    'business-profile-verification': 'a_WIJ284kdScN0vdLF0SqUKfhf1Gi7Hz37kbdNjbFt8',
+  },
 };
 
 export const dynamic = 'force-dynamic';
