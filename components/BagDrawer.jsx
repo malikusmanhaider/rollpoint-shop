@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { formatPKR } from './ProductCard';
+import { optimizeImageUrl } from '@/lib/helpers';
 
 function FlyingProduct({ item }) {
   const [pos, setPos] = useState({ x: item.fromX, y: item.fromY, scale: 1, opacity: 1 });
@@ -55,7 +56,7 @@ function FlyingProduct({ item }) {
         transition: 'left 1050ms cubic-bezier(.16,1,.3,1), top 1050ms cubic-bezier(.22,1,.36,1), transform 1050ms cubic-bezier(.16,1,.3,1), opacity 1050ms ease-in',
       }}
     >
-      <img src={item.image} alt={item.name || ''} style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 12 }} />
+      <img src={optimizeImageUrl(item.image, 200)} alt={item.name || ''} style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 12 }} />
     </div>
   );
 }
@@ -99,7 +100,7 @@ export function BagDrawer() {
             ) : (
               bag.map((item) => (
                 <div key={item.key} className="kv-bag-item">
-                  <div className="kv-bag-thumb"><img src={item.image} alt={item.name} /></div>
+                  <div className="kv-bag-thumb"><img src={optimizeImageUrl(item.image, 200)} alt={item.name} /></div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                       <Link href={`/product/${item.slug}`} onClick={() => setBagOpen(false)} style={{ fontWeight: 600, fontSize: 14, lineHeight: 1.3 }}>

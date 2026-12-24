@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw, ShieldC
 import { useStore } from '@/components/StoreContext';
 import { ProductCard, formatPKR } from '@/components/ProductCard';
 import { getProductDisplayName, sanitizeBrand } from '@/lib/seo';
+import { optimizeImageUrl } from '@/lib/helpers';
 
 export function HomeClient({ realReviewStats = null }) {
   const { settings, categories, products, shippingRate, addToBag } = useStore();
@@ -134,7 +135,7 @@ export function HomeClient({ realReviewStats = null }) {
             {currentSlide && (
               <Link href={currentSlide.href} className="kv-mob-slide-link">
                 <img
-                  src={currentSlide.image}
+                  src={optimizeImageUrl(currentSlide.image, 900)}
                   alt={currentSlide.title}
                   className="kv-mob-slide-img"
                   loading="eager"
@@ -211,7 +212,7 @@ export function HomeClient({ realReviewStats = null }) {
                     </p>
                   </div>
                   <img
-                    src={subCat?.image || settings?.heroImage || 'https://picsum.photos/200/200'}
+                    src={optimizeImageUrl(subCat?.image || settings?.heroImage || 'https://picsum.photos/200/200', 400)}
                     alt={subCat ? subCat.name : 'QARVAN featured category'}
                     loading="lazy"
                   />
@@ -254,7 +255,7 @@ export function HomeClient({ realReviewStats = null }) {
 
                 <Link href={currentSlide.href} className="kv-feature-img-wrap">
                   <img
-                    src={currentSlide.image}
+                    src={optimizeImageUrl(currentSlide.image, 1000)}
                     alt={currentSlide.title}
                     className="kv-hero-feature-img"
                     loading="eager"
@@ -351,7 +352,7 @@ export function HomeClient({ realReviewStats = null }) {
                   </div>
                   <span className="kv-cat-arrow"><ArrowRight style={{ width: 16, height: 16 }} /></span>
                 </div>
-                <img className="kv-cat-img" src={c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`} alt={c.name} loading="lazy" />
+                <img className="kv-cat-img" src={optimizeImageUrl(c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`, 500)} alt={c.name} loading="lazy" />
               </Link>
             ))}
             {visibleCategories.slice(0, 5).map((c) => (
@@ -361,7 +362,7 @@ export function HomeClient({ realReviewStats = null }) {
                     <h3 className="kv-cat-name">{c.name}</h3>
                   </div>
                 </div>
-                <img className="kv-cat-img" src={c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`} alt={c.name} loading="lazy" />
+                <img className="kv-cat-img" src={optimizeImageUrl(c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`, 500)} alt={c.name} loading="lazy" />
               </Link>
             ))}
           </div>
@@ -407,7 +408,7 @@ export function HomeClient({ realReviewStats = null }) {
               </Link>
             </div>
             <div className="kv-deal-media">
-              <img src={settings?.dealImage || settings?.heroImage || 'https://picsum.photos/600/400'} alt={settings?.dealTitle || 'QARVAN featured deal'} loading="lazy" />
+              <img src={optimizeImageUrl(settings?.dealImage || settings?.heroImage || 'https://picsum.photos/600/400', 900)} alt={settings?.dealTitle || 'QARVAN featured deal'} loading="lazy" />
             </div>
           </div>
         </div>

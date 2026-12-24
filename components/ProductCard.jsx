@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ShoppingBag, Star } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { getProductDisplayName } from '@/lib/seo';
+import { optimizeImageUrl } from '@/lib/helpers';
 
 export function formatPKR(n) {
   return 'Rs. ' + Number(n || 0).toLocaleString('en-US');
@@ -26,8 +27,8 @@ export function ProductCard({ product }) {
         ) : null}
 
         <Link href={`/product/${product.slug}`} aria-label={displayName} style={{ display: 'block', width: '100%', height: '100%' }}>
-          <img className="main" src={img0} alt={displayName} loading="lazy" />
-          <img className="alt" src={img1} alt={`${displayName} alternate view`} loading="lazy" />
+          <img className="main" src={optimizeImageUrl(img0, 600)} alt={displayName} loading="lazy" />
+          <img className="alt" src={optimizeImageUrl(img1, 600)} alt={`${displayName} alternate view`} loading="lazy" />
         </Link>
       </div>
 

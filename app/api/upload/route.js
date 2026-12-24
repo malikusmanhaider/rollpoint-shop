@@ -32,7 +32,12 @@ export async function POST(request) {
 
       const result = await new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
-          { folder: 'qarvan/products', resource_type: 'image' },
+          {
+            folder: 'qarvan/products',
+            resource_type: 'image',
+            format: 'webp',
+            transformation: [{ width: 1400, crop: 'limit', quality: 'auto' }],
+          },
           (err, res) => (err ? reject(err) : resolve(res))
         );
         stream.end(buffer);

@@ -7,6 +7,7 @@ import { Check, ChevronRight, MapPin, MessageCircle, ShieldCheck, ShoppingBag, S
 import { useStore } from './StoreContext';
 import { ProductCard, formatPKR } from './ProductCard';
 import { getProductDisplayName, getProductFullDescription } from '@/lib/seo';
+import { optimizeImageUrl } from '@/lib/helpers';
 
 export function ProductDetailClient({ product, related = [] }) {
   const router = useRouter();
@@ -153,7 +154,7 @@ export function ProductDetailClient({ product, related = [] }) {
                 {images.map((src, i) => (
                   <div key={i} className="kv-pdp-slide">
                     <img
-                      src={i === 0 && selectedVar?.image && !images.includes(selectedVar.image) ? selectedVar.image : src}
+                      src={optimizeImageUrl(i === 0 && selectedVar?.image && !images.includes(selectedVar.image) ? selectedVar.image : src, 1000)}
                       alt={`${displayName} — image ${i + 1}`}
                       loading={i === 0 ? 'eager' : 'lazy'}
                       fetchPriority={i === 0 ? 'high' : undefined}
@@ -176,7 +177,7 @@ export function ProductDetailClient({ product, related = [] }) {
                     onClick={() => goToImage(i)}
                     aria-label={`View image ${i + 1}`}
                   >
-                    <img src={src} alt={`${displayName} thumbnail ${i + 1}`} loading="lazy" />
+                    <img src={optimizeImageUrl(src, 200)} alt={`${displayName} thumbnail ${i + 1}`} loading="lazy" />
                   </button>
                 ))}
                 {!thumbsExpanded && images.length > 5 && (
@@ -189,7 +190,7 @@ export function ProductDetailClient({ product, related = [] }) {
                     }}
                     aria-label={`Show ${images.length - 4} more images`}
                   >
-                    <img src={images[4]} alt={`${displayName} thumbnail 5`} loading="lazy" />
+                    <img src={optimizeImageUrl(images[4], 200)} alt={`${displayName} thumbnail 5`} loading="lazy" />
                     <span className="kv-pdp-more-overlay">+{images.length - 4}</span>
                   </button>
                 )}
@@ -273,7 +274,7 @@ export function ProductDetailClient({ product, related = [] }) {
                         className={`kv-var-pill ${varIdx === idx ? 'active' : ''}`}
                         onClick={() => handleSelectVar(idx)}
                       >
-                        {v.image && <img src={v.image} alt={`${displayName} - ${v.name}`} className="kv-var-thumb" loading="lazy" />}
+                        {v.image && <img src={optimizeImageUrl(v.image, 120)} alt={`${displayName} - ${v.name}`} className="kv-var-thumb" loading="lazy" />}
                         <span>{v.name}</span>
                       </button>
                     ))}
@@ -450,7 +451,7 @@ export function ProductDetailClient({ product, related = [] }) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <img
-                src={selectedVar?.image || images[0]}
+                src={optimizeImageUrl(selectedVar?.image || images[0], 200)}
                 alt={displayName}
                 style={{ width: 64, height: 64, borderRadius: 14, objectFit: 'cover', background: 'var(--paper)', flexShrink: 0 }}
               />
