@@ -58,12 +58,121 @@ export function CodCalculatorClient() {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 20, alignItems: 'start' }}>
+        <style>{`
+          .cod-calc-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+          }
+          .cod-calc-grid > * {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+          }
+          .cod-calc-card {
+            position: relative;
+            z-index: 20;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow: visible;
+          }
+          .cod-calc-card .kv-input-wrap {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+          }
+          .cod-calc-card input {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+          }
+          .cod-calc-pair {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 12px;
+            min-width: 0;
+            max-width: 100%;
+          }
+          .cod-calc-results {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 14px;
+            min-width: 0;
+            max-width: 100%;
+          }
+          .cod-calc-results > * {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+          }
+          .cod-suggest-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 8px;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            position: relative;
+            z-index: 30;
+            box-sizing: border-box;
+          }
+          .cod-suggest-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+          }
+          .cod-suggest-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1 1 0%;
+            overflow: hidden;
+          }
+          .cod-suggest-text {
+            min-width: 0;
+            flex: 1 1 0%;
+            overflow: hidden;
+          }
+          .cod-suggest-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+          }
+          @media (max-width: 768px) {
+            .cod-calc-grid {
+              grid-template-columns: minmax(0, 1fr);
+            }
+          }
+          @media (max-width: 380px) {
+            .cod-calc-pair {
+              gap: 10px;
+            }
+          }
+        `}</style>
+
+        <div className="cod-calc-grid">
           {/* Inputs Card */}
-          <div className="kv-checkout-tile" style={{ display: 'grid', gap: 16 }}>
+          <div className="kv-checkout-tile cod-calc-card" style={{ display: 'grid', gap: 16 }}>
             <h2 className="kv-display" style={{ fontSize: 22, margin: 0 }}>Enter Order Details</h2>
 
-            <div className="kv-input-wrap">
+            <div className="kv-input-wrap" style={{ position: 'relative', zIndex: 30 }}>
               <label htmlFor="cod-product-name">Product Name (optional)</label>
               <input
                 id="cod-product-name"
@@ -73,31 +182,19 @@ export function CodCalculatorClient() {
                 placeholder="e.g. Mini Printer, Thermal Roll, Mini Fan..."
               />
               {matchedProducts.length > 0 && (
-                <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
+                <div className="cod-suggest-list">
                   {matchedProducts.slice(0, 3).map((p) => (
-                    <div
-                      key={p.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 10,
-                        padding: '8px 10px',
-                        borderRadius: 12,
-                        border: '1px solid var(--line)',
-                        background: 'var(--paper)',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <div key={p.id} className="cod-suggest-item">
+                      <div className="cod-suggest-main">
                         <img
-                          src={p.images?.[0] || '/logo/03-square-dark.png'}
+                          src={optimizeImageUrl(p.images?.[0] || '/logo/03-square-dark.png', 100)}
                           alt={p.name}
                           style={{ width: 34, height: 34, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
                         />
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 12.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div className="cod-suggest-text">
+                          <span className="cod-suggest-name" title={p.name}>
                             {p.name}
-                          </div>
+                          </span>
                           <div className="kv-mono" style={{ fontSize: 11.5, color: 'var(--accent)', fontWeight: 700 }}>
                             {formatPKR(p.price)}
                           </div>
@@ -106,7 +203,7 @@ export function CodCalculatorClient() {
                       <button
                         type="button"
                         className="kv-btn-outline"
-                        style={{ padding: '5px 10px', fontSize: 11.5, whiteSpace: 'nowrap' }}
+                        style={{ padding: '5px 10px', fontSize: 11.5, whiteSpace: 'nowrap', flexShrink: 0 }}
                         onClick={() => applyProduct(p)}
                       >
                         Use Price
@@ -130,7 +227,7 @@ export function CodCalculatorClient() {
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="cod-calc-pair">
               <div className="kv-input-wrap">
                 <label htmlFor="cod-delivery">Delivery Charges (Rs.)</label>
                 <input
@@ -159,7 +256,7 @@ export function CodCalculatorClient() {
             <button
               type="button"
               className="kv-btn-outline"
-              style={{ width: 'fit-content', fontSize: 12.5, padding: '7px 14px' }}
+              style={{ width: 'fit-content', maxWidth: '100%', fontSize: 12.5, padding: '7px 14px' }}
               onClick={() => {
                 setDelivery(defaultShipping);
                 setCodPercent(defaultCodPercent);
@@ -170,7 +267,7 @@ export function CodCalculatorClient() {
           </div>
 
           {/* Results Card */}
-          <div style={{ display: 'grid', gap: 14 }}>
+          <div className="cod-calc-results">
             <div className="kv-checkout-tile" style={{ borderColor: '#23784b', borderWidth: 1.5 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#23784b' }}>
