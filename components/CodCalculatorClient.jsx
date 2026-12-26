@@ -6,6 +6,7 @@ import { ArrowRight, Calculator, CheckCircle2, Sparkles, Truck } from 'lucide-re
 import { useStore } from './StoreContext';
 import { formatPKR } from './ProductCard';
 import { getProductDisplayName } from '@/lib/seo';
+import { optimizeImageUrl } from '@/lib/helpers';
 
 export function CodCalculatorClient() {
   const { products, shippingRate, settings } = useStore();
@@ -231,16 +232,26 @@ export function CodCalculatorClient() {
             {matchedProducts.length > 0 ? `Results for “${productQuery.trim()}”` : 'Live Order Total Examples'}
           </h2>
 
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560, fontSize: 13.5 }}>
+          <style>{`
+            .cod-ex-desktop { display: block; overflow-x: auto; }
+            .cod-ex-mobile { display: none; }
+            @media (max-width: 720px) {
+              .cod-ex-desktop { display: none; }
+              .cod-ex-mobile { display: grid; gap: 12px; }
+            }
+          `}</style>
+
+          {/* Desktop Table */}
+          <div className="cod-ex-desktop">
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680, fontSize: 13.5 }}>
               <thead>
                 <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--line)', color: 'var(--muted)', fontSize: 12 }}>
-                  <th style={{ padding: '10px 8px' }}>Product</th>
-                  <th style={{ padding: '10px 8px' }}>Price</th>
-                  <th style={{ padding: '10px 8px' }}>Advance Total</th>
-                  <th style={{ padding: '10px 8px' }}>COD Total (+{safeCodPct}%)</th>
-                  <th style={{ padding: '10px 8px' }}>Bachat</th>
-                  <th style={{ padding: '10px 8px', textAlign: 'right' }}>Action</th>
+                  <th style={{ padding: '10px 8px', minWidth: 240 }}>Product</th>
+                  <th style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>Price</th>
+                  <th style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>Advance Total</th>
+                  <th style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>COD Total (+{safeCodPct}%)</th>
+                  <th style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>Bachat</th>
+                  <th style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,15 +262,15 @@ export function CodCalculatorClient() {
                   const pCod = pAdv + pCodFee;
                   return (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                      <td style={{ padding: '12px 8px' }}>
+                      <td style={{ padding: '12px 8px', minWidth: 240 }}>
                         <Link href={`/product/${p.slug}`} style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 600 }}>
                           <img
-                            src={p.images?.[0] || '/logo/03-square-dark.png'}
+                            src={optimizeImageUrl(p.images?.[0] || '/logo/03-square-dark.png', 120)}
                             alt={p.name}
                             loading="lazy"
                             style={{ width: 42, height: 42, borderRadius: 10, objectFit: 'cover', flexShrink: 0, background: 'var(--paper)' }}
                           />
-                          <span>{p.name}</span>
+                          <span style={{ lineHeight: 1.35 }}>{p.name}</span>
                         </Link>
                       </td>
                       <td className="kv-mono" style={{ padding: '12px 8px', whiteSpace: 'nowrap' }}>{formatPKR(pPrice)}</td>
@@ -288,6 +299,79 @@ export function CodCalculatorClient() {
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Cards */}
+          <div className="cod-ex-mobile">
+            {displayedExamples.map((p) => {
+              const pPrice = Number(p.price || 0);
+              const pCodFee = Math.round(pPrice * (safeCodPct / 100));
+              const pAdv = pPrice + safeDelivery;
+              const pCod = pAdv + pCodFee;
+              return (
+                <div
+                  key={p.id}
+                  style={{
+                    padding: 14,
+                    borderRadius: 16,
+                    border: '1px solid var(--line)',
+                    background: 'var(--paper)',
+                    display: 'grid',
+                    gap: 12,
+                  }}
+                >
+                  <Link
+                    href={`/product/${p.slug}`}
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 14, lineHeight: 1.35, color: 'var(--ink)' }}
+                  >
+                    <img
+                      src={optimizeImageUrl(p.images?.[0] || '/logo/03-square-dark.png', 120)}
+                      alt={p.name}
+                      loading="lazy"
+                      style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover', flexShrink: 0, background: 'var(--surface)' }}
+                    />
+                    <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{p.name}</span>
+                  </Link>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 13 }}>
+                    <div style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)' }}>
+                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>Price</div>
+                      <div className="kv-mono" style={{ fontWeight: 700, marginTop: 2 }}>{formatPKR(pPrice)}</div>
+                    </div>
+                    <div style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)' }}>
+                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>Bachat (Advance)</div>
+                      <div className="kv-mono" style={{ fontWeight: 700, marginTop: 2 }}>{formatPKR(pCodFee)}</div>
+                    </div>
+                    <div style={{ padding: '8px 10px', borderRadius: 10, background: 'rgba(35,120,75,0.08)', border: '1px solid rgba(35,120,75,0.28)' }}>
+                      <div style={{ fontSize: 11, color: '#23784b', fontWeight: 600 }}>Advance Total</div>
+                      <div className="kv-mono" style={{ fontWeight: 700, color: '#23784b', marginTop: 2 }}>{formatPKR(pAdv)}</div>
+                    </div>
+                    <div style={{ padding: '8px 10px', borderRadius: 10, background: 'rgba(180,83,9,0.08)', border: '1px solid rgba(180,83,9,0.28)' }}>
+                      <div style={{ fontSize: 11, color: '#b45309', fontWeight: 600 }}>COD Total (+{safeCodPct}%)</div>
+                      <div className="kv-mono" style={{ fontWeight: 700, color: '#b45309', marginTop: 2 }}>{formatPKR(pCod)}</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ justifyContent: 'center', padding: '9px 10px', fontSize: 12.5 }}
+                      onClick={() => applyProduct(p)}
+                    >
+                      Calculate
+                    </button>
+                    <Link
+                      href={`/product/${p.slug}`}
+                      className="kv-btn-dark"
+                      style={{ justifyContent: 'center', padding: '9px 10px', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    >
+                      View <ArrowRight style={{ width: 13, height: 13 }} />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 

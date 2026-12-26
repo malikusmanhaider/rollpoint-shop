@@ -8,6 +8,7 @@ import { StoreProvider } from '@/components/StoreContext';
 import { Header } from '@/components/Header';
 import { BagDrawer } from '@/components/BagDrawer';
 import { Footer } from '@/components/Footer';
+import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 import { sanitizeSettingsObject } from '@/lib/seo';
 
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' });
@@ -19,7 +20,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://qarvan.pk';
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: 'Mini Printer, Thermal Rolls & Gadgets Pakistan | QARVAN',
-  description: 'Shop mini printers, 57mm thermal rolls, mini fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
+  description: 'Shop pocket printers, 57mm thermal rolls, rechargeable fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, COD & Advance Payment.',
+  alternates: {
+    types: {
+      'application/rss+xml': 'https://qarvan.pk/feed.xml',
+    },
+  },
   openGraph: {
     type: 'website',
     siteName: 'QARVAN',
@@ -35,8 +41,15 @@ export const metadata = {
     images: ['/logo/03-square-dark.png'],
   },
   icons: {
-    icon: '/logo/01-icon-dark.png',
-    apple: '/logo/01-icon-dark.png',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
   other: {
     'business-profile-verification': 'a_WIJ284kdScN0vdLF0SqUKfhf1Gi7Hz37kbdNjbFt8',
@@ -89,6 +102,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${bricolage.variable} ${instrument.variable} ${mono.variable}`}>
       <body>
+        <GoogleAnalytics />
         <StoreProvider
           initialSettings={settings}
           initialCategories={categories}

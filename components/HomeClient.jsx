@@ -110,7 +110,7 @@ export function HomeClient({ realReviewStats = null }) {
   const hasCoreKeywords = /mini\s*printer/i.test(rawHeroSubtitle) && /thermal\s*roll/i.test(rawHeroSubtitle);
   const heroSubtitle = (rawHeroSubtitle && hasCoreKeywords)
     ? rawHeroSubtitle
-    : `Pocket mini printers, 57mm thermal rolls, USB mini fans, party supplies and everyday essentials — delivered across Pakistan with flat ${formatPKR(shippingRate)} shipping, Advance Payment or Cash on Delivery (+6%).`;
+    : `Portable thermal printers, 57mm paper rolls, rechargeable USB fans, party supplies and everyday essentials — delivered across Pakistan with flat ${formatPKR(shippingRate)} shipping, Advance Payment or Cash on Delivery (+6%).`;
 
   const rawStats = sanitizeBrand(settings?.heroStats || '');
   const cleanStats = /1,?200\+\s*happy\s*customers/i.test(rawStats) || !rawStats
@@ -118,7 +118,7 @@ export function HomeClient({ realReviewStats = null }) {
     : rawStats;
 
   const marqueeWords = [
-    'Mini Printers & Thermal Rolls',
+    'Pocket Printers & Thermal Rolls',
     'Smart Gadgets',
     'Everyday Essentials',
     'COD (+6%) & Advance Pay',
@@ -402,7 +402,9 @@ export function HomeClient({ realReviewStats = null }) {
             <div>
               <p className="kv-kicker">{settings?.dealKicker || 'Special Mega Offer · 2026'}</p>
               <h2 className="kv-sec-title" style={{ marginTop: 10 }}>{settings?.dealTitle || 'Hot Selling Gadgets & Essentials'}</h2>
-              <p style={{ color: 'var(--ink-2)', lineHeight: 1.65, margin: '14px 0 24px' }}>{sanitizeBrand(settings?.dealSubtitle || '')}</p>
+              <p style={{ color: 'var(--ink-2)', lineHeight: 1.65, margin: '14px 0 24px' }}>
+                {sanitizeBrand(settings?.dealSubtitle || '').replace(/\bMini Thermal Printers\b/gi, 'Pocket Thermal Printers')}
+              </p>
               <Link className="kv-btn-dark" href={(settings?.dealBtnHref || '/shop').replace(/^#/, '')}>
                 {settings?.dealBtnText || 'Explore All Products'} <ArrowRight style={{ width: 16, height: 16 }} />
               </Link>

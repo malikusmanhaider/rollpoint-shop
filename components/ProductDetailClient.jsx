@@ -367,19 +367,19 @@ export function ProductDetailClient({ product, related = [] }) {
             <form onSubmit={handleSubmitReview} style={{ background: 'var(--paper)', padding: 20, borderRadius: 18, border: '1px solid var(--line)', marginBottom: 22, display: 'grid', gap: 12 }}>
               <div className="kv-field-grid">
                 <div className="kv-input-wrap">
-                  <label>Your Name *</label>
-                  <input value={rvName} onChange={(e) => setRvName(e.target.value)} required placeholder="e.g. Ali Raza" />
+                  <label htmlFor="rv-name">Your Name *</label>
+                  <input id="rv-name" value={rvName} onChange={(e) => setRvName(e.target.value)} required placeholder="e.g. Ali Raza" />
                 </div>
                 <div className="kv-input-wrap">
-                  <label>Rating (1–5) *</label>
-                  <select value={rvRating} onChange={(e) => setRvRating(Number(e.target.value))} style={{ width: '100%', borderRadius: 14, border: '1px solid var(--line)', background: 'var(--surface)', padding: '11px 14px' }}>
+                  <label htmlFor="rv-rating">Rating (1–5) *</label>
+                  <select id="rv-rating" value={rvRating} onChange={(e) => setRvRating(Number(e.target.value))} style={{ width: '100%', borderRadius: 14, border: '1px solid var(--line)', background: 'var(--surface)', padding: '11px 14px' }}>
                     {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} Star{n > 1 ? 's' : ''}</option>)}
                   </select>
                 </div>
               </div>
               <div className="kv-input-wrap">
-                <label>Your Review *</label>
-                <textarea rows={3} value={rvText} onChange={(e) => setRvText(e.target.value)} required placeholder="Share your experience with this product…" />
+                <label htmlFor="rv-text">Your Review *</label>
+                <textarea id="rv-text" rows={3} value={rvText} onChange={(e) => setRvText(e.target.value)} required placeholder="Share your experience with this product…" />
               </div>
               <button type="submit" className="kv-btn-dark" disabled={rvBusy} style={{ width: 'fit-content' }}>
                 {rvBusy ? 'Submitting…' : 'Submit Review'}

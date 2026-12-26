@@ -83,6 +83,7 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter products…"
+                  aria-label="Filter products"
                 />
               </div>
               <select className="kv-shop-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products">

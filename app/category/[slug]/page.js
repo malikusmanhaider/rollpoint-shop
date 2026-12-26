@@ -2,7 +2,7 @@ import { ShopClient } from '@/components/ShopClient';
 import { connectDB } from '@/lib/db';
 import Category from '@/lib/models/Category';
 import Product from '@/lib/models/Product';
-import { CATEGORY_SEO, buildBreadcrumbSchema, buildFaqSchema, canonicalUrl } from '@/lib/seo';
+import { CATEGORY_SEO, buildBreadcrumbSchema, buildCollectionPageSchema, buildFaqSchema, canonicalUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,7 +78,7 @@ export default async function CategoryPage({ params }) {
   try {
     await connectDB();
     const [cat, count] = await Promise.all([
-      Category.findOne({ slug }).select('name isPublished guideHeading guideText faqs').lean(),
+      Category.findOne({ slug }).select('name isPublished guideHeading guideText faqs seoDescription createdAt updatedAt').lean(),
       Product.countDocuments({ category: slug, isPublished: true }),
     ]);
     catDoc = cat;
@@ -112,6 +112,15 @@ export default async function CategoryPage({ params }) {
     { name: 'Home', url: '/' },
     { name: label, url: `/category/${slug}` },
   ]);
+  const collectionSchema = productCount > 0
+    ? buildCollectionPageSchema({
+      name: label,
+      url: `/category/${slug}`,
+      description: catDoc?.seoDescription || defaultSeo?.description || '',
+      datePublished: catDoc?.createdAt,
+      dateModified: catDoc?.updatedAt,
+    })
+    : null;
   const faqSchema = seo?.faqs?.length ? buildFaqSchema(seo.faqs) : null;
 
   return (
@@ -120,6 +129,12 @@ export default async function CategoryPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
+      {collectionSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+        />
+      )}
       {faqSchema && (
         <script
           type="application/ld+json"

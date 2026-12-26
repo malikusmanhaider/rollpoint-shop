@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Mini Printer, Thermal Rolls & Gadgets Pakistan | QARVAN',
-  description: 'Shop mini printers, 57mm thermal rolls, mini fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
+  description: 'Shop pocket printers, 57mm thermal rolls, rechargeable fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, COD & Advance Payment.',
   alternates: {
     canonical: 'https://qarvan.pk',
   },
@@ -16,13 +16,13 @@ export const metadata = {
     siteName: 'QARVAN',
     url: 'https://qarvan.pk',
     title: 'Mini Printer, Thermal Rolls & Gadgets Pakistan | QARVAN',
-    description: 'Shop mini printers, 57mm thermal rolls, mini fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, Cash on Delivery & Advance Payment.',
+    description: 'Shop pocket printers, 57mm thermal rolls, rechargeable fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping, COD & Advance Payment.',
     images: [{ url: '/logo/03-square-dark.png', width: 2000, height: 2000, alt: 'QARVAN' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Mini Printer, Thermal Rolls & Gadgets Pakistan | QARVAN',
-    description: 'Shop mini printers, 57mm thermal rolls, mini fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping & COD.',
+    description: 'Shop pocket printers, 57mm thermal rolls, rechargeable fans & smart gadgets in Pakistan at QARVAN. Flat Rs. 250 shipping & COD.',
     images: ['/logo/03-square-dark.png'],
   },
 };

@@ -182,6 +182,7 @@ export function Header() {
                     }
                   }}
                   placeholder="Search products, gadgets, categories…"
+                  aria-label="Search products"
                 />
               </div>
               <button type="button" className="kv-bag-close" onClick={() => setOverlayOpen(false)} aria-label="Close search">
