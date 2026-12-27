@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight, Flame, LayoutGrid, RotateCcw, ShieldCheck, Sparkles, Tag, Truck } from 'lucide-react';
 import { useStore } from '@/components/StoreContext';
 import { ProductCard, formatPKR } from '@/components/ProductCard';
 import { getProductDisplayName, sanitizeBrand } from '@/lib/seo';
@@ -12,6 +12,7 @@ export function HomeClient({ realReviewStats = null }) {
   const { settings, categories, products, shippingRate, addToBag } = useStore();
   const [activeCat, setActiveCat] = useState('all');
   const [slideIdx, setSlideIdx] = useState(0);
+  const [deskIdx, setDeskIdx] = useState(0);
   const catGridRef = useRef(null);
   const catPausedRef = useRef(false);
 
@@ -41,19 +42,20 @@ export function HomeClient({ realReviewStats = null }) {
   const heroSlides = useMemo(() => {
     const raw = (settings?.heroBanners && settings.heroBanners.length > 0)
       ? settings.heroBanners
-      : (settings?.heroImages || []).map((img) => ({ image: img, link: '/shop', productSlug: '' }));
+      : (settings?.heroImages || []).map((img) => ({ image: img, link: '/shop', productSlug: '', noLink: false }));
 
     if (raw.length > 0) {
       return raw.map((b, i) => {
-        const slug = b.productSlug || '';
+        const isNoLink = Boolean(b.noLink) || b.link === 'none';
+        const slug = isNoLink ? '' : (b.productSlug || '');
         const linked = slug ? products.find((p) => p.slug === slug || p.id === slug) : null;
-        const fallback = featuredPool[i % Math.max(1, featuredPool.length)] || null;
-        const target = linked || (!b.link || b.link === '/shop' || b.link === '#/shop' ? fallback : null);
+        const fallback = !isNoLink ? (featuredPool[i % Math.max(1, featuredPool.length)] || null) : null;
+        const target = linked || (!isNoLink && (!b.link || b.link === '/shop' || b.link === '#/shop') ? fallback : null);
         return {
           image: b.image || (target?.images?.[0]) || settings?.heroImage || 'https://picsum.photos/600/600',
           title: target ? getProductDisplayName(target) : (sanitizeBrand(settings?.websiteName) || 'QARVAN'),
-          priceText: target ? formatPKR(target.price) : 'View Offer',
-          href: target ? `/product/${target.slug}` : (b.link?.replace(/^#/, '') || '/shop'),
+          href: isNoLink ? '' : (target ? `/product/${target.slug}` : (b.link?.replace(/^#/, '') || '/shop')),
+          noLink: isNoLink,
           product: target,
         };
       });
@@ -62,20 +64,61 @@ export function HomeClient({ realReviewStats = null }) {
     return featuredPool.slice(0, 5).map((p) => ({
       image: p.images?.[0] || 'https://picsum.photos/600/600',
       title: getProductDisplayName(p),
-      priceText: formatPKR(p.price),
       href: `/product/${p.slug}`,
+      noLink: false,
       product: p,
     }));
   }, [settings, products, featuredPool]);
 
+  const desktopSlides = useMemo(() => {
+    if (Array.isArray(settings?.heroDesktopBanners) && settings.heroDesktopBanners.length > 0) {
+      return settings.heroDesktopBanners
+        .filter((b) => b?.image)
+        .map((b) => {
+          const isNoLink = Boolean(b.noLink) || b.link === 'none';
+          const href = isNoLink
+            ? ''
+            : (b.productSlug ? `/product/${b.productSlug}` : (b.link?.replace(/^#/, '') || '/shop'));
+          return {
+            image: b.image,
+            href,
+            noLink: isNoLink,
+            title: sanitizeBrand(settings?.websiteName) || 'QARVAN Poster',
+          };
+        });
+    }
+    if (settings?.heroDesktopImage) {
+      const link = settings.heroDesktopLink === 'none' ? '' : (settings.heroDesktopLink || '/shop');
+      return [{ image: settings.heroDesktopImage, href: link, noLink: !link, title: sanitizeBrand(settings?.websiteName) || 'QARVAN Poster' }];
+    }
+    return heroSlides.length > 0 ? [heroSlides[0]] : [];
+  }, [settings, heroSlides]);
+
   useEffect(() => {
     if (heroSlides.length <= 1) return;
-    const ms = Math.max(1.5, Number(settings?.heroInterval) || 3) * 1000;
+    const rawSec = Number(settings?.heroMobileInterval ?? settings?.heroInterval);
+    const sec = Number.isFinite(rawSec) && rawSec >= 1 ? rawSec : 3;
+    const ms = Math.max(1, sec) * 1000;
     const id = setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % heroSlides.length);
+      if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+        setSlideIdx((prev) => (prev + 1) % heroSlides.length);
+      }
     }, ms);
     return () => clearInterval(id);
-  }, [heroSlides.length, settings?.heroInterval]);
+  }, [heroSlides.length, settings?.heroMobileInterval, settings?.heroInterval]);
+
+  useEffect(() => {
+    if (desktopSlides.length <= 1) return;
+    const rawSec = Number(settings?.heroDesktopInterval ?? settings?.heroInterval);
+    const sec = Number.isFinite(rawSec) && rawSec >= 1 ? rawSec : 4;
+    const ms = Math.max(1, sec) * 1000;
+    const id = setInterval(() => {
+      if (typeof window !== 'undefined' && window.innerWidth > 768) {
+        setDeskIdx((prev) => (prev + 1) % desktopSlides.length);
+      }
+    }, ms);
+    return () => clearInterval(id);
+  }, [desktopSlides.length, settings?.heroDesktopInterval, settings?.heroInterval]);
 
   const visibleCategories = useMemo(
     () => categories.filter((c) => Number(c.count || 0) > 0),
@@ -83,7 +126,7 @@ export function HomeClient({ realReviewStats = null }) {
   );
 
   const currentSlide = heroSlides[slideIdx % Math.max(1, heroSlides.length)] || null;
-  const subCat = visibleCategories[0] || null;
+  const activeDeskSlide = desktopSlides[deskIdx % Math.max(1, desktopSlides.length)] || null;
 
   const filteredProducts = useMemo(() => {
     const list = activeCat === 'all' ? products : products.filter((p) => p.category === activeCat);
@@ -129,24 +172,31 @@ export function HomeClient({ realReviewStats = null }) {
   return (
     <>
       <section className="kv-hero-wrap">
-        {/* MOBILE ONLY: Full-Bleed Hero Banner + Trust Strip */}
+        {/* MOBILE ONLY: Pure Picture Hero Banner + Trust Strip (no text overlays) */}
         <div className="kv-mob-hero">
           <div className="kv-mob-banner">
             {currentSlide && (
-              <Link href={currentSlide.href} className="kv-mob-slide-link">
-                <img
-                  src={optimizeImageUrl(currentSlide.image, 900)}
-                  alt={currentSlide.title}
-                  className="kv-mob-slide-img"
-                  loading="eager"
-                  fetchPriority="high"
-                />
-                <div className="kv-mob-slide-grad" />
-                <div className="kv-mob-slide-caption">
-                  <span className="kv-mob-slide-price">{currentSlide.priceText}</span>
-                  <span className="kv-mob-slide-title">{currentSlide.title}</span>
+              currentSlide.noLink || !currentSlide.href ? (
+                <div className="kv-mob-slide-link">
+                  <img
+                    src={optimizeImageUrl(currentSlide.image, 900)}
+                    alt={currentSlide.title}
+                    className="kv-mob-slide-img"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
                 </div>
-              </Link>
+              ) : (
+                <Link href={currentSlide.href} className="kv-mob-slide-link">
+                  <img
+                    src={optimizeImageUrl(currentSlide.image, 900)}
+                    alt={currentSlide.title}
+                    className="kv-mob-slide-img"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                </Link>
+              )
             )}
 
             {heroSlides.length > 1 && (
@@ -166,143 +216,94 @@ export function HomeClient({ realReviewStats = null }) {
         </div>
 
         <div className="container">
-          <div className="kv-hero-grid">
-            <div className="kv-hero-left">
-              <div className="kv-hero-main">
+          {/* DESKTOP ONLY: Modern Categories Sidebar + Full-Bleed Poster (Auto-rotates if > 1 banner) */}
+          <div className="el-desktop-hero">
+            <aside className="el-dept-panel" aria-label="Browse Categories">
+              <div className="el-dept-head">
+                <span className="el-dept-head-icon">
+                  <LayoutGrid style={{ width: 15, height: 15 }} />
+                </span>
                 <div>
-                  <h1 className="kv-hero-h1" style={{ marginTop: 0 }}>
-                    {heroTitle}
-                  </h1>
-                  <p className="kv-hero-sub">
-                    {heroSubtitle}
-                  </p>
-                  <div className="kv-hero-ctas">
-                    <Link href="/shop" className="kv-btn-dark">
-                      {settings?.heroBtn1Text || 'Shop all products'} <ArrowRight style={{ width: 16, height: 16 }} />
-                    </Link>
-                    <a href="#home-cats" className="kv-btn-outline">
-                      {settings?.heroBtn2Text || 'Browse categories'}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="kv-hero-proof">
-                  <div className="kv-avatars">
-                    <span style={{ background: '#d8c2ab' }}>Q</span>
-                    <span style={{ background: '#9ba791' }}>PK</span>
-                    <span style={{ background: '#c59886' }}>★</span>
-                  </div>
-                  <p className="kv-proof-text">
-                    {reviewStats.count > 0 && reviewStats.avg ? (
-                      <><strong>★ {reviewStats.avg} average ({reviewStats.count} reviews)</strong> · {cleanStats}</>
-                    ) : (
-                      cleanStats
-                    )}
-                  </p>
+                  <span className="el-dept-eyebrow kv-mono">Browse</span>
+                  <strong>Categories</strong>
                 </div>
               </div>
 
-              <div className="kv-hero-subcards">
-                <Link href={subCat ? `/category/${subCat.slug}` : '/shop'} className="kv-subcard kv-subcard-butter">
-                  <div>
-                    <p className="kv-kicker">{subCat ? subCat.name : 'Top Pick'}</p>
-                    <h2 className="kv-display" style={{ fontSize: 24, margin: '6px 0 4px' }}>Curated Picks</h2>
-                    <p style={{ fontSize: 12, color: 'var(--ink-2)', margin: 0 }}>
-                      {subCat ? `${subCat.count} ${subCat.count === 1 ? 'item' : 'items'}` : 'Explore catalog'} <ArrowUpRight style={{ width: 13, height: 13, display: 'inline', verticalAlign: 'middle' }} />
-                    </p>
-                  </div>
-                  <img
-                    src={optimizeImageUrl(subCat?.image || settings?.heroImage || 'https://picsum.photos/200/200', 400)}
-                    alt={subCat ? subCat.name : 'QARVAN featured category'}
-                    loading="lazy"
-                  />
+              <div className="el-dept-quick">
+                <Link href="/shop" className="el-quick-pill">
+                  <Flame style={{ width: 13, height: 13 }} />
+                  <span>Deals</span>
                 </Link>
-
-                <div className="kv-subcard kv-subcard-white">
-                  <div>
-                    <p className="kv-kicker">{settings?.usp2Title || 'Nationwide Delivery'}</p>
-                    <h2 className="kv-display" style={{ fontSize: 24, margin: '6px 0 4px' }}>
-                      {settings?.usp1Title || `Flat ${formatPKR(shippingRate)}`}
-                    </h2>
-                    <p style={{ fontSize: 12, color: 'var(--ink-2)', margin: 0 }}>
-                      {settings?.usp2Sub || 'Advance payment (free) or COD (+6% fee).'}
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
-                    <div style={{ flex: 1, height: 1, borderBottom: '1.5px dashed var(--line-2)' }} />
-                    <span className="kv-truck-badge"><Truck style={{ width: 16, height: 16 }} /></span>
-                  </div>
-                </div>
+                <Link href="/shop?sort=newest" className="el-quick-pill">
+                  <Sparkles style={{ width: 13, height: 13 }} />
+                  <span>New</span>
+                </Link>
+                <Link href="/shop" className="el-quick-pill">
+                  <Tag style={{ width: 13, height: 13 }} />
+                  <span>All</span>
+                </Link>
               </div>
-            </div>
 
-            {currentSlide && (
-              <div className="kv-hero-feature">
-                <div className="kv-feature-top">
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <span className="kv-kicker">Featured Pick</span>
-                    <h2 className="kv-display kv-hero-feature-title" style={{ fontSize: 26, margin: '6px 0 0', lineHeight: 1.1 }}>
-                      {currentSlide.title}
-                    </h2>
-                  </div>
-                  <svg viewBox="0 0 100 100" className="kv-stamp-svg" aria-hidden="true">
-                    <defs><path id="kv-stamp-path" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" /></defs>
-                    <text fontSize="9.5" fontWeight="600" letterSpacing="2.1" fill="currentColor">
-                      <textPath href="#kv-stamp-path">QARVAN · GENUINE STOCK · </textPath>
-                    </text>
-                  </svg>
-                </div>
-
-                <Link href={currentSlide.href} className="kv-feature-img-wrap">
-                  <img
-                    src={optimizeImageUrl(currentSlide.image, 1000)}
-                    alt={currentSlide.title}
-                    className="kv-hero-feature-img"
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                </Link>
-
-                {heroSlides.length > 1 && (
-                  <div className="kv-hero-slide-controls">
-                    <button type="button" className="kv-hero-slide-arrow" onClick={() => setSlideIdx((slideIdx - 1 + heroSlides.length) % heroSlides.length)} aria-label="Previous slide">
-                      <ChevronLeft style={{ width: 15, height: 15 }} />
-                    </button>
-                    <div className="kv-hero-slide-dots">
-                      {heroSlides.map((_, i) => (
-                        <button key={i} type="button" className={`kv-hero-slide-dot ${i === slideIdx ? 'active' : ''}`} onClick={() => setSlideIdx(i)} aria-label={`Slide ${i + 1}`} />
-                      ))}
-                    </div>
-                    <button type="button" className="kv-hero-slide-arrow" onClick={() => setSlideIdx((slideIdx + 1) % heroSlides.length)} aria-label="Next slide">
-                      <ChevronRight style={{ width: 15, height: 15 }} />
-                    </button>
-                  </div>
+              <nav className="el-dept-list">
+                {visibleCategories.map((c) => (
+                  <Link key={c.slug} href={`/category/${c.slug}`} className="el-dept-link">
+                    <span className="el-dept-thumb">
+                      <img src={optimizeImageUrl(c.image || 'https://picsum.photos/80/80', 120)} alt="" loading="lazy" />
+                    </span>
+                    <span className="el-dept-name">{c.name}</span>
+                    <span className="el-dept-meta">
+                      <small>{c.count}</small>
+                      <ChevronRight style={{ width: 14, height: 14 }} />
+                    </span>
+                  </Link>
+                ))}
+                {visibleCategories.length === 0 && (
+                  <Link href="/shop" className="el-dept-link">
+                    <span className="el-dept-name">Browse All Products</span>
+                    <ChevronRight style={{ width: 14, height: 14 }} />
+                  </Link>
                 )}
+              </nav>
+            </aside>
 
-                <div className="kv-feature-bar">
-                  <span className="kv-mono" style={{ fontWeight: 700, fontSize: 15 }}>{currentSlide.priceText}</span>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <Link href={currentSlide.href} className="kv-btn-outline" style={{ padding: '8px 14px', fontSize: 12 }}>Details</Link>
-                    {currentSlide.product && (
-                      Array.isArray(currentSlide.product.variations) && currentSlide.product.variations.length > 0 ? (
-                        <Link href={currentSlide.href} className="kv-btn-dark" style={{ padding: '8px 16px', fontSize: 12 }}>
-                          Select Option
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          className="kv-btn-dark"
-                          style={{ padding: '8px 16px', fontSize: 12 }}
-                          onClick={(e) => addToBag(currentSlide.product, 1, null, e.currentTarget)}
-                        >
-                          Add to Bag
-                        </button>
-                      )
-                    )}
+            <div className="el-poster-wrap">
+              {activeDeskSlide && (
+                activeDeskSlide.noLink || !activeDeskSlide.href ? (
+                  <div className="el-poster el-poster-static">
+                    <img
+                      src={optimizeImageUrl(activeDeskSlide.image, 1600)}
+                      alt={activeDeskSlide.title}
+                      className="el-poster-bg"
+                      loading="eager"
+                      fetchPriority="high"
+                    />
                   </div>
+                ) : (
+                  <Link href={activeDeskSlide.href} className="el-poster" aria-label={activeDeskSlide.title}>
+                    <img
+                      src={optimizeImageUrl(activeDeskSlide.image, 1600)}
+                      alt={activeDeskSlide.title}
+                      className="el-poster-bg"
+                      loading="eager"
+                      fetchPriority="high"
+                    />
+                  </Link>
+                )
+              )}
+              {desktopSlides.length > 1 && (
+                <div className="el-poster-dots">
+                  {desktopSlides.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`el-poster-dot ${i === (deskIdx % desktopSlides.length) ? 'active' : ''}`}
+                      onClick={() => setDeskIdx(i)}
+                      aria-label={`Poster ${i + 1}`}
+                    />
+                  ))}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <div className="kv-marquee">

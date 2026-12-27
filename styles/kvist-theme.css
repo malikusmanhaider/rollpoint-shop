@@ -2385,3 +2385,558 @@ body.is-admin-route .admin-sidebar-foot .btn {
 }
 
 
+
+
+/* ============================================================================
+   DESKTOP ONLY: ELECTRO-INSPIRED STATIC POSTER HERO
+   (Categories Left · Big Static Poster Center · Hot Deal Card Right)
+   Mobile (<= 768px) remains 100% untouched on .kv-mob-hero
+   ============================================================================ */
+.el-desktop-hero {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+
+.el-dept-panel {
+  background: var(--surface, #fbfaf7);
+  border: 1px solid var(--line, rgba(28, 27, 24, 0.1));
+  border-radius: 22px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--sh-tile, 0 8px 24px rgba(28, 27, 24, 0.05));
+}
+
+.el-dept-head {
+  background: transparent;
+  color: var(--ink, #1c1b18);
+  padding: 4px 4px 10px;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(28, 27, 24, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.el-dept-head-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent, #2f47d0);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.el-dept-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2, #625c52);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.el-dept-head strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.el-dept-quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.el-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: 11px;
+  background: var(--paper, #f2efe9);
+  border: 1px solid rgba(28, 27, 24, 0.07);
+  color: var(--ink, #1c1b18);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.el-quick-pill:hover {
+  background: var(--accent, #2f47d0);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.el-dept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.el-dept-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 7px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink, #1c1b18);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.el-dept-link:hover {
+  background: var(--paper, #f2efe9);
+  border-color: rgba(28, 27, 24, 0.09);
+  color: var(--accent, #2f47d0);
+  transform: translateX(3px);
+}
+
+.el-dept-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tone-sand, #ebe2d4);
+  flex-shrink: 0;
+  border: 1px solid rgba(28, 27, 24, 0.07);
+}
+
+.el-dept-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.el-dept-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.el-dept-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2, #625c52);
+  flex-shrink: 0;
+}
+
+.el-dept-meta small {
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(28, 27, 24, 0.06);
+  color: var(--ink-2, #625c52);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.el-poster-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.el-poster-static {
+  cursor: default;
+}
+
+.el-poster-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(28, 27, 24, 0.45);
+  backdrop-filter: blur(8px);
+  z-index: 3;
+}
+
+.el-poster-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.el-poster-dot.active {
+  width: 22px;
+  background: #fff;
+}
+
+/* Center big static poster (full-bleed clean image, clickable) */
+.el-poster {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 440px;
+  background: var(--hero-card-bg, #ebe2d4);
+  border: 1px solid var(--line, rgba(28, 27, 24, 0.1));
+  display: block;
+  box-shadow: var(--sh-tile, 0 8px 24px rgba(28, 27, 24, 0.05));
+}
+
+.el-poster-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.el-poster-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(251, 250, 247, 0.96) 0%,
+    rgba(251, 250, 247, 0.88) 44%,
+    rgba(251, 250, 247, 0.18) 78%,
+    rgba(251, 250, 247, 0.04) 100%
+  );
+  pointer-events: none;
+}
+
+.el-poster-content {
+  position: relative;
+  z-index: 1;
+  max-width: 56%;
+  padding: 36px 40px;
+}
+
+.el-poster-kicker {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent, #2f47d0);
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.el-poster-h1 {
+  font-family: var(--font-bricolage), var(--font-display), sans-serif;
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ink, #1c1b18);
+  margin: 0 0 12px;
+}
+
+.el-poster-sub {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2, #4d483f);
+  margin: 0 0 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.el-poster-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.el-poster-from {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-2, #625c52);
+}
+
+.el-poster-price-row strong {
+  font-size: clamp(24px, 2.4vw, 32px);
+  color: var(--ink, #1c1b18);
+  letter-spacing: -0.03em;
+}
+
+.el-poster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.el-poster-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent, #2f47d0);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.el-poster-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.94;
+}
+
+.el-poster-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink, #1c1b18);
+  border: 1px solid rgba(28, 27, 24, 0.22);
+  background: rgba(251, 250, 247, 0.72);
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.el-poster-btn-ghost:hover {
+  background: #fff;
+}
+
+/* Right side Hot Deal card */
+.el-deal-side {
+  background: var(--surface, #fbfaf7);
+  border: 1px solid var(--line, rgba(28, 27, 24, 0.1));
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--sh-tile, 0 8px 24px rgba(28, 27, 24, 0.05));
+}
+
+.el-deal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  background: #d14a0e;
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.el-deal-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--hero-card-bg, #ebe2d4);
+  margin: 12px 0;
+}
+
+.el-deal-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.el-deal-media:hover img {
+  transform: scale(1.06);
+}
+
+.el-deal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.el-deal-label {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2, #625c52);
+}
+
+.el-deal-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--ink, #1c1b18);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.el-deal-price {
+  margin: 2px 0 6px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--accent, #2f47d0);
+}
+
+.el-deal-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--ink, #1c1b18);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.el-deal-cta:hover {
+  background: var(--accent, #2f47d0);
+}
+
+@media (max-width: 1120px) {
+  .el-desktop-hero {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .el-deal-side {
+    display: none;
+  }
+  .el-poster-content {
+    max-width: 68%;
+  }
+}
+
+@media (max-width: 768px) {
+  .el-desktop-hero {
+    display: none !important;
+  }
+}
+
+
+/* ============================================================================
+   DESKTOP HEADER: CATEGORIES DROPDOWN + CENTERED SEARCH BAR
+   ============================================================================ */
+.kv-cat-drop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.kv-cat-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink, #1c1b18);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.kv-cat-drop-btn:hover,
+.kv-cat-drop-btn.active {
+  background: rgba(47, 71, 208, 0.08);
+  color: var(--accent, #2f47d0);
+}
+
+.kv-cat-drop-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  min-width: 220px;
+  background: var(--surface, #fbfaf7);
+  border: 1px solid var(--line, rgba(28, 27, 24, 0.12));
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(28, 27, 24, 0.12);
+  padding: 6px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kv-cat-drop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink, #1c1b18);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.kv-cat-drop-item:hover {
+  background: rgba(47, 71, 208, 0.08);
+  color: var(--accent, #2f47d0);
+}
+
+.kv-cat-drop-all {
+  font-weight: 700;
+  border-bottom: 1px solid rgba(28, 27, 24, 0.08);
+  border-radius: 9px 9px 4px 4px;
+  margin-bottom: 3px;
+}
+
+.kv-cat-drop-item small {
+  font-size: 11px;
+  color: var(--ink-2, #625c52);
+}
+
+.kv-search-center {
+  flex: 1 1 280px;
+  max-width: 440px;
+  margin: 0 12px;
+}
+
+.kv-search-center .search-input {
+  width: 100%;
+}
+
+.kv-nav-right {
+  flex-shrink: 0;
+}
+
+@media (max-width: 980px) {
+  .kv-search-center,
+  .kv-nav-right {
+    display: none !important;
+  }
+}

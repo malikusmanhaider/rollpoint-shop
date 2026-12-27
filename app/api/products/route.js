@@ -95,14 +95,14 @@ export async function POST(request) {
 
     const cleanVariations = Array.isArray(variations)
       ? variations
-          .map((v) => ({
-            name: String(v.name || '').trim(),
-            price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : null,
-            oldPrice: v.oldPrice !== undefined && v.oldPrice !== null && v.oldPrice !== '' ? Number(v.oldPrice) : null,
-            image: v.image || '',
-            stock: v.stock !== undefined && v.stock !== null && v.stock !== '' ? Number(v.stock) : null,
-          }))
-          .filter((v) => v.name.length > 0)
+        .map((v) => ({
+          name: String(v.name || '').trim(),
+          price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : null,
+          oldPrice: v.oldPrice !== undefined && v.oldPrice !== null && v.oldPrice !== '' ? Number(v.oldPrice) : null,
+          image: v.image || '',
+          stock: v.stock !== undefined && v.stock !== null && v.stock !== '' ? Number(v.stock) : null,
+        }))
+        .filter((v) => v.name.length > 0)
       : [];
 
     const cleanKeywords = Array.isArray(keywords)

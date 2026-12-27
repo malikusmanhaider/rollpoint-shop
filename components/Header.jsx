@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { formatPKR } from './ProductCard';
 import { optimizeImageUrl } from '@/lib/helpers';
@@ -16,10 +16,12 @@ export function Header() {
   const [query, setQuery] = useState('');
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
 
   useEffect(() => {
     setOverlayOpen(false);
     setDrawerOpen(false);
+    setCatOpen(false);
   }, [pathname]);
 
   const brandName = (settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN';
@@ -46,46 +48,74 @@ export function Header() {
 
           <nav className="kv-nav" aria-label="Primary">
             <Link href="/" className={pathname === '/' ? 'active' : ''}>Home</Link>
-            <Link href="/shop" className={pathname === '/shop' ? 'active' : ''}>Shop all</Link>
-            {visibleCategories.slice(0, 4).map((c) => (
-              <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>
-            ))}
+            <div
+              className="kv-cat-drop"
+              onMouseEnter={() => setCatOpen(true)}
+              onMouseLeave={() => setCatOpen(false)}
+            >
+              <button
+                type="button"
+                className={`kv-cat-drop-btn ${pathname.startsWith('/category') || pathname === '/shop' ? 'active' : ''}`}
+                onClick={() => setCatOpen((v) => !v)}
+                aria-expanded={catOpen}
+              >
+                <span>Categories</span>
+                <ChevronDown style={{ width: 14, height: 14, transition: 'transform 0.18s', transform: catOpen ? 'rotate(180deg)' : 'none' }} />
+              </button>
+              {catOpen && (
+                <div className="kv-cat-drop-menu">
+                  <Link href="/shop" className="kv-cat-drop-item kv-cat-drop-all" onClick={() => setCatOpen(false)}>
+                    <span>Shop all products</span>
+                  </Link>
+                  {visibleCategories.map((c) => (
+                    <Link key={c.slug} href={`/category/${c.slug}`} className="kv-cat-drop-item" onClick={() => setCatOpen(false)}>
+                      <span>{c.name}</span>
+                      <small>{c.count}</small>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </nav>
+
+          <div className="search-wrap kv-search-center" id="search-desktop">
+            <Search className="search-ico" />
+            <input
+              className="search-input"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && query.trim()) {
+                  router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+                  setQuery('');
+                }
+              }}
+              placeholder="Search products…"
+              aria-label="Search products"
+            />
+            {desktopMatches.length > 0 && (
+              <div className="suggest">
+                {desktopMatches.map((p) => (
+                  <Link key={p.id} href={`/product/${p.slug}`} onClick={() => setQuery('')}>
+                    <img src={optimizeImageUrl((p.images && p.images[0]) || 'https://picsum.photos/60/60', 120)} alt={p.name} loading="lazy" />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 600 }}>{p.name}</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{formatPKR(p.price)}</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <nav className="kv-nav kv-nav-right" aria-label="Secondary">
             <Link href="/tools/cod-calculator" className={pathname === '/tools/cod-calculator' ? 'active' : ''}>COD Calculator</Link>
             <Link href="/contact" className={pathname === '/contact' ? 'active' : ''}>Contact</Link>
             <Link href="/about" className={pathname === '/about' ? 'active' : ''}>About</Link>
           </nav>
 
           <div className="kv-header-actions">
-            <div className="search-wrap" id="search-desktop">
-              <Search className="search-ico" />
-              <input
-                className="search-input"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && query.trim()) {
-                    router.push(`/search?q=${encodeURIComponent(query.trim())}`);
-                    setQuery('');
-                  }
-                }}
-                placeholder="Search products…"
-                aria-label="Search products"
-              />
-              {desktopMatches.length > 0 && (
-                <div className="suggest">
-                  {desktopMatches.map((p) => (
-                    <Link key={p.id} href={`/product/${p.slug}`} onClick={() => setQuery('')}>
-                      <img src={optimizeImageUrl((p.images && p.images[0]) || 'https://picsum.photos/60/60', 120)} alt={p.name} loading="lazy" />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 600 }}>{p.name}</div>
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{formatPKR(p.price)}</div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
 
             <button
               type="button"

@@ -1096,13 +1096,19 @@ export default function AdminPage() {
               style={{ padding: 28, display: 'grid', gap: 16 }}
               onSubmit={async (e) => {
                 e.preventDefault();
+                const payload = {
+                  ...settings,
+                  heroDesktopInterval: Math.max(1, Math.min(60, Number(settings.heroDesktopInterval ?? settings.heroInterval) || 4)),
+                  heroMobileInterval: Math.max(1, Math.min(60, Number(settings.heroMobileInterval ?? settings.heroInterval) || 3)),
+                };
                 const res = await fetch('/api/settings', {
                   method: 'PUT',
                   headers: { 'Content-Type': 'application/json' },
                   credentials: 'include',
-                  body: JSON.stringify(settings),
+                  body: JSON.stringify(payload),
                 }).then((r) => r.json());
                 if (res.ok) {
+                  if (res.settings) setSettings(res.settings);
                   refreshStoreData();
                   toast('Website settings saved!', 'success');
                 }
@@ -1146,10 +1152,6 @@ export default function AdminPage() {
                 <div className="kv-input-wrap" style={{ gridColumn: '1 / -1' }}>
                   <label>Hero Subtitle</label>
                   <textarea rows={2} value={settings.heroSubtitle || ''} onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })} />
-                </div>
-                <div className="kv-input-wrap">
-                  <label>Hero Slideshow Interval (seconds)</label>
-                  <input type="number" min="1" max="30" value={settings.heroInterval ?? 3} onChange={(e) => setSettings({ ...settings, heroInterval: Number(e.target.value) })} />
                 </div>
                 <div className="kv-input-wrap" style={{ gridColumn: '1 / -1', borderTop: '1px solid var(--line)', paddingTop: 14, marginTop: 4 }}>
                   <label style={{ fontWeight: 700, fontSize: 13 }}>Home Promo / Deal Banner (Hot Selling Section)</label>
@@ -1201,28 +1203,179 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              {/* SECTION 1: DESKTOP HERO POSTER BANNERS (MULTI + AUTO-ROTATE + OPTIONAL NO-LINK) */}
               <div style={{ borderTop: '1px solid var(--line)', paddingTop: 18, marginTop: 6 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: 16 }}>Homepage Hero Slideshow Banners</h3>
-                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>Ye wohi pictures hain jo homepage par right side Featured Pick slideshow mein ghoomti hain.</p>
+                    <h3 style={{ margin: 0, fontSize: 16 }}>1. Desktop Hero Poster Banners</h3>
+                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                      Sirf <strong>desktop</strong> screen ke liye. Recommended size: <strong>1600 × 680 px</strong> (~2.35:1 wide). Agar 1 se zyadah pictures hongi to khud rotate hongi; <strong>No Link</strong> choose karne par click se kuch nahi hoga.
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    className="kv-btn-outline"
-                    style={{ padding: '7px 14px', fontSize: 12.5 }}
-                    onClick={() => setSettings({
-                      ...settings,
-                      heroBanners: [...(settings.heroBanners || []), { image: '', link: '/shop', productSlug: products[0]?.slug || '' }],
-                    })}
-                  >
-                    <Plus style={{ width: 14, height: 14 }} /> Add Hero Banner
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', background: 'var(--paper)', border: '1px solid var(--line)', padding: '5px 10px', borderRadius: 10 }}>
+                      <span>Slide Time:</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="60"
+                        value={settings.heroDesktopInterval ?? settings.heroInterval ?? 4}
+                        onChange={(e) => setSettings({ ...settings, heroDesktopInterval: e.target.value === '' ? '' : Math.max(1, Math.min(60, Number(e.target.value))) })}
+                        style={{ width: 54, padding: '4px 6px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 12.5, textAlign: 'center' }}
+                        title="Kitne second baad agla desktop poster aye"
+                      />
+                      <span style={{ color: 'var(--muted)', fontWeight: 500 }}>sec</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ padding: '7px 14px', fontSize: 12.5 }}
+                      onClick={() => setSettings({
+                        ...settings,
+                        heroDesktopBanners: [...(settings.heroDesktopBanners || []), { image: '', link: 'none', productSlug: '', noLink: true }],
+                      })}
+                    >
+                      <Plus style={{ width: 14, height: 14 }} /> Add Desktop Poster
+                    </button>
+                  </div>
                 </div>
+                {(settings.heroDesktopBanners || []).length > 1 && (
+                  <p style={{ fontSize: 12, color: 'var(--accent)', margin: '0 0 10px', fontWeight: 600 }}>
+                    Auto-rotate ON: Agla desktop poster har {Math.max(1, Number(settings.heroDesktopInterval ?? settings.heroInterval ?? 4) || 4)} second baad ayega ({(settings.heroDesktopBanners || []).length} posters).
+                  </p>
+                )}
+
+                <div style={{ display: 'grid', gap: 12 }}>
+                  {(settings.heroDesktopBanners || []).length === 0 ? (
+                    <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>No desktop posters added yet. Click &quot;Add Desktop Poster&quot; above (otherwise first mobile banner is shown as fallback).</p>
+                  ) : (
+                    (settings.heroDesktopBanners || []).map((b, idx) => {
+                      const banners = [...(settings.heroDesktopBanners || [])];
+                      const moveBanner = (dir) => {
+                        const target = idx + dir;
+                        if (target < 0 || target >= banners.length) return;
+                        [banners[idx], banners[target]] = [banners[target], banners[idx]];
+                        setSettings({ ...settings, heroDesktopBanners: banners });
+                      };
+                      const updateBanner = (patch) => {
+                        banners[idx] = { ...banners[idx], ...patch };
+                        setSettings({ ...settings, heroDesktopBanners: banners });
+                      };
+                      const removeBanner = () => {
+                        setSettings({ ...settings, heroDesktopBanners: banners.filter((_, i) => i !== idx) });
+                      };
+                      const selectVal = b.noLink || b.link === 'none' ? '__none__' : (b.productSlug || (b.link === '/shop' ? '__shop__' : ''));
+                      return (
+                        <div key={idx} style={{ display: 'grid', gridTemplateColumns: '124px 1fr auto', gap: 12, alignItems: 'center', padding: 12, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)' }}>
+                          <div style={{ width: 124, height: 56, borderRadius: 10, overflow: 'hidden', background: 'var(--surface)', border: '1px solid var(--line)', display: 'grid', placeItems: 'center' }}>
+                            {b.image ? <img src={b.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 11, color: 'var(--muted)' }}>No img</span>}
+                          </div>
+                          <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                              <select
+                                value={selectVal}
+                                onChange={(e) => {
+                                  const v = e.target.value;
+                                  if (v === '__none__') {
+                                    updateBanner({ productSlug: '', link: 'none', noLink: true });
+                                  } else if (v === '__shop__' || v === '') {
+                                    updateBanner({ productSlug: '', link: '/shop', noLink: false });
+                                  } else {
+                                    updateBanner({ productSlug: v, link: `/product/${v}`, noLink: false });
+                                  }
+                                }}
+                                style={{ flex: 1, minWidth: 190, padding: '7px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 12.5 }}
+                              >
+                                <option value="__none__">No Link (Static Poster Only)</option>
+                                <option value="__shop__">Link to Shop All (/shop)</option>
+                                {products.map((p) => (
+                                  <option key={p.id} value={p.slug}>Product: {p.name}</option>
+                                ))}
+                              </select>
+                              <label className="kv-btn-outline" style={{ padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}>
+                                <Upload style={{ width: 13, height: 13 }} /> Upload
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  style={{ display: 'none' }}
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    try {
+                                      const url = await handleUploadImage(file);
+                                      updateBanner({ image: url });
+                                      toast('Desktop poster uploaded!', 'success');
+                                    } catch (err) {
+                                      toast(err.message, 'error');
+                                    }
+                                  }}
+                                />
+                              </label>
+                            </div>
+                            <input
+                              value={b.image || ''}
+                              onChange={(e) => updateBanner({ image: e.target.value })}
+                              placeholder="Desktop Poster URL (https://...)"
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 12 }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '4px 8px', fontSize: 11 }} disabled={idx === 0} onClick={() => moveBanner(-1)} title="Move Up">↑</button>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '4px 8px', fontSize: 11 }} disabled={idx === banners.length - 1} onClick={() => moveBanner(1)} title="Move Down">↓</button>
+                            <button type="button" className="kv-btn-outline" style={{ padding: '4px 8px', fontSize: 11, color: '#b23a27' }} onClick={removeBanner} title="Delete Poster">×</button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* SECTION 2: MOBILE HERO SLIDESHOW BANNERS (PURE IMAGE, OPTIONAL NO-LINK) */}
+              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 18, marginTop: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: 16 }}>2. Mobile Hero Slideshow Banners</h3>
+                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                      Sirf <strong>mobile</strong> screen ke liye (pure picture, koi text overlay nahi). Recommended size: <strong>900 × 410 px</strong>. <strong>No Link</strong> select karein to sirf poster rahega.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', background: 'var(--paper)', border: '1px solid var(--line)', padding: '5px 10px', borderRadius: 10 }}>
+                      <span>Slide Time:</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="60"
+                        value={settings.heroMobileInterval ?? settings.heroInterval ?? 3}
+                        onChange={(e) => setSettings({ ...settings, heroMobileInterval: e.target.value === '' ? '' : Math.max(1, Math.min(60, Number(e.target.value))) })}
+                        style={{ width: 54, padding: '4px 6px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 12.5, textAlign: 'center' }}
+                        title="Kitne second baad agla mobile banner aye"
+                      />
+                      <span style={{ color: 'var(--muted)', fontWeight: 500 }}>sec</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="kv-btn-outline"
+                      style={{ padding: '7px 14px', fontSize: 12.5 }}
+                      onClick={() => setSettings({
+                        ...settings,
+                        heroBanners: [...(settings.heroBanners || []), { image: '', link: 'none', productSlug: '', noLink: true }],
+                      })}
+                    >
+                      <Plus style={{ width: 14, height: 14 }} /> Add Mobile Banner
+                    </button>
+                  </div>
+                </div>
+                {(settings.heroBanners || []).length > 1 && (
+                  <p style={{ fontSize: 12, color: 'var(--accent)', margin: '0 0 10px', fontWeight: 600 }}>
+                    Auto-rotate ON: Agla mobile banner har {Math.max(1, Number(settings.heroMobileInterval ?? settings.heroInterval ?? 3) || 3)} second baad ayega ({(settings.heroBanners || []).length} banners).
+                  </p>
+                )}
 
                 <div style={{ display: 'grid', gap: 12 }}>
                   {(settings.heroBanners || []).length === 0 ? (
-                    <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>No custom hero banners yet. Add one above or featured products will be shown automatically.</p>
+                    <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>No custom mobile banners yet. Add one above or featured products will be shown automatically.</p>
                   ) : (
                     (settings.heroBanners || []).map((b, idx) => {
                       const banners = [...(settings.heroBanners || [])];
@@ -1239,6 +1392,7 @@ export default function AdminPage() {
                       const removeBanner = () => {
                         setSettings({ ...settings, heroBanners: banners.filter((_, i) => i !== idx) });
                       };
+                      const selectVal = b.noLink || b.link === 'none' ? '__none__' : (b.productSlug || (b.link === '/shop' ? '__shop__' : ''));
                       return (
                         <div key={idx} style={{ display: 'grid', gridTemplateColumns: '84px 1fr auto', gap: 12, alignItems: 'center', padding: 12, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)' }}>
                           <div style={{ width: 84, height: 64, borderRadius: 10, overflow: 'hidden', background: 'var(--surface)', border: '1px solid var(--line)', display: 'grid', placeItems: 'center' }}>
@@ -1247,16 +1401,23 @@ export default function AdminPage() {
                           <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
                             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                               <select
-                                value={b.productSlug || ''}
+                                value={selectVal}
                                 onChange={(e) => {
-                                  const slug = e.target.value;
-                                  updateBanner({ productSlug: slug, link: slug ? `/product/${slug}` : '/shop' });
+                                  const v = e.target.value;
+                                  if (v === '__none__') {
+                                    updateBanner({ productSlug: '', link: 'none', noLink: true });
+                                  } else if (v === '__shop__' || v === '') {
+                                    updateBanner({ productSlug: '', link: '/shop', noLink: false });
+                                  } else {
+                                    updateBanner({ productSlug: v, link: `/product/${v}`, noLink: false });
+                                  }
                                 }}
                                 style={{ flex: 1, minWidth: 180, padding: '7px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 12.5 }}
                               >
-                                <option value="">-- Link to Product (Optional) --</option>
+                                <option value="__none__">No Link (Static Poster Only)</option>
+                                <option value="__shop__">Link to Shop All (/shop)</option>
                                 {products.map((p) => (
-                                  <option key={p.id} value={p.slug}>{p.name}</option>
+                                  <option key={p.id} value={p.slug}>Product: {p.name}</option>
                                 ))}
                               </select>
                               <label className="kv-btn-outline" style={{ padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}>
