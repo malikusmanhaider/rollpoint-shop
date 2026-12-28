@@ -38,6 +38,13 @@ export default function PrivacyPolicyPage() {
           <p style={{ marginTop: 12 }}>
             Need help? <Link href="/about" style={{ textDecoration: 'underline', color: 'var(--accent)' }}>Reach out to us</Link>.
           </p>
+
+          <h2 id="muse-helper" style={{ fontSize: 18, color: 'var(--ink)', margin: '18px 0 0' }}>Muse Helper Chrome Extension</h2>
+          <p>Muse Helper is a browser extension made by QARVAN. It helps users check websites in mobile and desktop sizes, take screenshots, and view SEO, style, link and speed information for the page they are on.</p>
+          <p>Muse Helper does not collect, store or transmit any personal data. It does not track browsing history, and no data leaves your browser. Page content is read only on your device to show you the results.</p>
+          <p>
+            Contact: <a href="https://qarvan.pk" style={{ textDecoration: 'underline', color: 'var(--accent)' }}>qarvan.pk</a>
+          </p>
         </div>
       </div>
     </div>
