@@ -105,13 +105,6 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en" suppressHydrationWarning className={`${bricolage.variable} ${instrument.variable} ${mono.variable}`}>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('qarvan_theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}`,
-          }}
-        />
-      </head>
       <body>
         <a href="#app" className="skip-to-content">Skip to content</a>
         <GoogleAnalytics />

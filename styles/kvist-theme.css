@@ -3512,50 +3512,8 @@ body.is-admin-route .admin-sidebar-foot .btn {
 
 
 /* ============================================================================
-   MOBILE HEADER WORDMARK HIDE (<= 480px) + NEW UX/A11Y/DARK-MODE/PRINT STYLES
+   MOBILE HEADER WORDMARK HIDE (<= 480px) + NEW UX/A11Y/PRINT STYLES
    ============================================================================ */
-
-/* Dual logo swap for zero-flash dark mode */
-.brand-logo-dark {
-  display: none;
-}
-
-html[data-theme="dark"] .brand-logo-light {
-  display: none;
-}
-
-html[data-theme="dark"] .brand-logo-dark {
-  display: block;
-}
-
-/* Dark Mode Toggle Button */
-.kv-theme-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
-}
-
-.kv-theme-btn:hover {
-  border-color: var(--ink);
-  transform: translateY(-1px);
-}
-
-.kv-theme-btn-drawer {
-  width: 100%;
-  height: 42px;
-  font-size: 13.5px;
-  font-weight: 600;
-}
 
 /* Hide QARVAN text wordmark on small mobile screens (~390px and around) */
 @media (max-width: 480px) {
@@ -3574,7 +3532,6 @@ html[data-theme="dark"] .brand-logo-dark {
 
   .kv-icon-pill,
   .kv-search-trigger,
-  .kv-theme-btn,
   .kv-wa-pill {
     width: 34px;
     height: 34px;
@@ -3601,112 +3558,6 @@ html[data-theme="dark"] .brand-logo-dark {
   .kv-bag-pill {
     padding: 7px 9px;
   }
-}
-
-/* Dark Mode Tokens */
-html[data-theme="dark"] {
-  --paper: #141310 !important;
-  --paper-2: #1c1a16 !important;
-  --paper-deep: #211f1a !important;
-  --surface: #1e1c18 !important;
-  --ink: #f3efe6 !important;
-  --ink-2: #c9c2b5 !important;
-  --muted: #989082 !important;
-  --line: #312d26 !important;
-  --line-2: #443f36 !important;
-  --accent: #6d83ff !important;
-  --accent-ink: #ffffff !important;
-  --accent-soft: #222847 !important;
-  --inv: #141310 !important;
-  --ink-bg: #0f0e0c !important;
-  --tone-sage: #222920 !important;
-  --tone-butter: #2d281c !important;
-  --tone-sand: #2a241d !important;
-  --tone-blush: #2e2220 !important;
-  --tone-sky: #1e2630 !important;
-  --tone-stone: #25231f !important;
-  --hero-card-bg: #2a241d !important;
-  --sh-tile: 0 1px 0 rgba(0, 0, 0, 0.35), 0 14px 34px -20px rgba(0, 0, 0, 0.65);
-  --sh-2: 0 20px 44px -20px rgba(0, 0, 0, 0.72);
-  color-scheme: dark;
-}
-
-html[data-theme="dark"] .kv-header-pill {
-  background: rgba(30, 28, 24, 0.92);
-}
-
-html[data-theme="dark"] .kv-pdp-sticky-bar {
-  background: rgba(30, 28, 24, 0.96);
-}
-
-html[data-theme="dark"] .kv-footer-card {
-  background: #0d0c0a;
-  border: 1px solid var(--line);
-}
-
-html[data-theme="dark"] .kv-cat-arrow {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-html[data-theme="dark"] .p-badge {
-  background: rgba(30, 28, 24, 0.9);
-  color: var(--ink);
-}
-
-html[data-theme="dark"] .kv-feature-bar {
-  background: rgba(30, 28, 24, 0.92);
-}
-
-html[data-theme="dark"] .kv-btn-dark {
-  background: #f3efe6;
-  color: #141310;
-}
-
-html[data-theme="dark"] .kv-bag-pill {
-  background: #f3efe6;
-  color: #141310;
-}
-
-html[data-theme="dark"] .kv-bag-count {
-  background: rgba(20, 19, 16, 0.16);
-  color: #141310;
-}
-
-html[data-theme="dark"] .el-poster-scrim {
-  background: linear-gradient(90deg,
-      rgba(20, 19, 16, 0.96) 0%,
-      rgba(20, 19, 16, 0.86) 44%,
-      rgba(20, 19, 16, 0.18) 78%,
-      rgba(20, 19, 16, 0.04) 100%);
-}
-
-html[data-theme="dark"] .el-poster-btn-ghost {
-  background: rgba(30, 28, 24, 0.78);
-  border-color: var(--line-2);
-}
-
-html[data-theme="dark"] .spinner-btn {
-  border-color: rgba(20, 19, 16, 0.28);
-  border-top-color: #141310;
-}
-
-html[data-theme="dark"] .kv-cookie-btn {
-  background: #f3efe6;
-  color: #141310;
-}
-
-html[data-theme="dark"] input,
-html[data-theme="dark"] select,
-html[data-theme="dark"] textarea {
-  background-color: var(--paper);
-  color: var(--ink);
-  border-color: var(--line-2);
-}
-
-html[data-theme="dark"] .kv-quick-order {
-  background: #f3efe6;
-  color: #141310;
 }
 
 /* Skip to Content Link (keyboard accessibility) */
@@ -3880,6 +3731,26 @@ html[data-theme="dark"] .kv-quick-order {
   opacity: 0.88;
 }
 
+.kv-cookie-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kv-cookie-decline {
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  padding: 7px 14px;
+}
+
+.kv-cookie-decline:hover {
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 1;
+}
+
 @media (max-width: 768px) {
   .kv-cookie-banner {
     left: 10px;
@@ -3887,6 +3758,17 @@ html[data-theme="dark"] .kv-quick-order {
     bottom: 76px;
     width: auto;
     max-width: none;
+  }
+
+  .kv-cookie-inner {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .kv-cookie-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 2px;
   }
 
   body:has(.kv-pdp-sticky-bar) .kv-cookie-banner {

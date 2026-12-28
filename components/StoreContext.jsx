@@ -21,16 +21,6 @@ export const DEFAULT_THEME = {
 export function applyThemeVars(cfg = DEFAULT_THEME) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement.style;
-  const isDark = document.documentElement.dataset.theme === 'dark';
-
-  if (isDark) {
-    // Clear inline light-palette overrides so CSS dark mode tokens take effect cleanly
-    ['--paper', '--surface', '--accent', '--ink', '--tone-sand', '--tone-sage', '--tone-butter', '--tone-blush', '--tone-sky', '--hero-card-bg', '--hero-card-shadow', '--hero-card-border'].forEach((prop) => {
-      root.removeProperty(prop);
-    });
-    return;
-  }
-
   root.setProperty('--paper', cfg.paper || DEFAULT_THEME.paper);
   root.setProperty('--surface', cfg.surface || DEFAULT_THEME.surface);
   root.setProperty('--accent', cfg.accent || DEFAULT_THEME.accent);
@@ -60,20 +50,6 @@ export function StoreProvider({ children, initialSettings, initialCategories, in
   const [bagOpen, setBagOpen] = useState(false);
   const [flyItems, setFlyItems] = useState([]);
   const [toasts, setToasts] = useState([]);
-  const [darkMode, setDarkModeState] = useState(false);
-
-  const setDarkMode = useCallback((next) => {
-    const enabled = Boolean(next);
-    setDarkModeState(enabled);
-    if (typeof document !== 'undefined') {
-      document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
-      try {
-        localStorage.setItem('qarvan_theme', enabled ? 'dark' : 'light');
-      } catch {}
-      const dbTheme = settings?.themeColors || initialSettings?.themeColors || {};
-      applyThemeVars({ ...DEFAULT_THEME, ...dbTheme });
-    }
-  }, [initialSettings, settings?.themeColors]);
 
   // Sync server-provided initial data on navigation/refresh
   useEffect(() => {
@@ -82,18 +58,11 @@ export function StoreProvider({ children, initialSettings, initialCategories, in
     if (initialProducts) setProducts(initialProducts);
   }, [initialSettings, initialCategories, initialProducts]);
 
-  // Load persisted bag, dark mode & theme on mount
+  // Load persisted bag & theme on mount
   useEffect(() => {
     try {
       const savedBag = JSON.parse(localStorage.getItem('rp_next_bag') || '[]');
       if (Array.isArray(savedBag)) setBag(savedBag);
-    } catch {}
-
-    try {
-      const savedTheme = localStorage.getItem('qarvan_theme');
-      const isDark = savedTheme === 'dark';
-      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-      setDarkModeState(isDark);
     } catch {}
 
     const dbTheme = settings?.themeColors || initialSettings?.themeColors || {};
@@ -243,8 +212,6 @@ export function StoreProvider({ children, initialSettings, initialCategories, in
         changeBagVariation,
         clearBag,
         refreshStoreData,
-        darkMode,
-        setDarkMode,
       }}
     >
       {children}

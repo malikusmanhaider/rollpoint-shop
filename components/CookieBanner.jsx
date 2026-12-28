@@ -17,16 +17,17 @@ export function CookieBanner() {
       return;
     }
     try {
-      const accepted = localStorage.getItem(COOKIE_KEY);
-      if (!accepted) setVisible(true);
+      const choice = localStorage.getItem(COOKIE_KEY);
+      if (!choice) setVisible(true);
     } catch {
       setVisible(true);
     }
   }, [pathname]);
 
-  const handleAccept = () => {
+  const handleChoice = (choice) => {
     try {
-      localStorage.setItem(COOKIE_KEY, '1');
+      localStorage.setItem(COOKIE_KEY, choice);
+      window.dispatchEvent(new CustomEvent('qarvan-cookie-consent', { detail: choice }));
     } catch {}
     setVisible(false);
   };
@@ -47,15 +48,23 @@ export function CookieBanner() {
           We use cookies and Google Analytics to improve your shopping experience.{' '}
           <Link href="/privacy-policy">Privacy Policy</Link>
         </p>
-        <button
-          type="button"
-          className="kv-cookie-btn"
-          onClick={handleAccept}
-        >
-          Accept
-        </button>
+        <div className="kv-cookie-actions">
+          <button
+            type="button"
+            className="kv-cookie-btn kv-cookie-decline"
+            onClick={() => handleChoice('declined')}
+          >
+            Decline
+          </button>
+          <button
+            type="button"
+            className="kv-cookie-btn"
+            onClick={() => handleChoice('accepted')}
+          >
+            Accept
+          </button>
+        </div>
       </div>
     </div>
   );
 }
-
