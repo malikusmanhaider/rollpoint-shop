@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Check, ChevronRight, MapPin, MessageCircle, ShieldCheck, ShoppingBag, Star, Truck, X } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { ProductCard, formatPKR } from './ProductCard';
+import { CopyButton } from './CopyButton';
 import { getProductDisplayName, getProductFullDescription } from '@/lib/seo';
 import { optimizeImageUrl } from '@/lib/helpers';
 
@@ -315,16 +316,19 @@ export function ProductDetailClient({ product, related = [] }) {
               <div><Truck /><span><strong>Flat {formatPKR(shippingRate)} Shipping</strong> — Delivered nationwide across Pakistan</span></div>
               <div>
                 <MessageCircle />
-                <span>
-                  <strong>WhatsApp Support</strong> —{' '}
-                  <a
-                    href={`https://wa.me/${settings?.whatsappIntl || '923089134302'}?text=${encodeURIComponent(`Hi QARVAN! I want to ask about ${product.name} (${formatPKR(activePrice)}).`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ textDecoration: 'underline' }}
-                  >
-                    {settings?.whatsappNumber || '0308 9134302'}
-                  </a>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span>
+                    <strong>WhatsApp Support</strong> —{' '}
+                    <a
+                      href={`https://wa.me/${settings?.whatsappIntl || '923089134302'}?text=${encodeURIComponent(`Hi QARVAN! I want to ask about ${product.name} (${formatPKR(activePrice)}).`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ textDecoration: 'underline' }}
+                    >
+                      {settings?.whatsappNumber || '0308 9134302'}
+                    </a>
+                  </span>
+                  <CopyButton value={settings?.whatsappNumber || '0308 9134302'} label="Copy" ariaLabel="Copy WhatsApp number" />
                 </span>
               </div>
             </div>
@@ -382,6 +386,7 @@ export function ProductDetailClient({ product, related = [] }) {
                 <textarea id="rv-text" rows={3} value={rvText} onChange={(e) => setRvText(e.target.value)} required placeholder="Share your experience with this product…" />
               </div>
               <button type="submit" className="kv-btn-dark" disabled={rvBusy} style={{ width: 'fit-content' }}>
+                {rvBusy && <span className="spinner spinner-btn" aria-hidden="true" />}
                 {rvBusy ? 'Submitting…' : 'Submit Review'}
               </button>
             </form>

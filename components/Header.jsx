@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { formatPKR } from './ProductCard';
+import { ThemeToggle } from './ThemeToggle';
 import { optimizeImageUrl } from '@/lib/helpers';
 
 export function Header() {
@@ -41,8 +42,9 @@ export function Header() {
     <>
       <header className="masthead">
         <div className="kv-header-pill">
-          <Link className="brand" href="/">
-            <img src={brandLogo} alt={brandName} className="brand-logo-img" />
+          <Link className="brand" href="/" aria-label={brandName}>
+            <img src={brandLogo} alt={brandName} className="brand-logo-img brand-logo-light" />
+            <img src="/logo/02-icon-light.svg" alt="" aria-hidden="true" className="brand-logo-img brand-logo-dark" />
             <span className="brand-name">{brandName}</span>
           </Link>
 
@@ -117,6 +119,8 @@ export function Header() {
 
           <div className="kv-header-actions">
 
+            <ThemeToggle />
+
             <button
               type="button"
               className="kv-search-trigger"
@@ -187,6 +191,9 @@ export function Header() {
             <Link href="/tools/cod-calculator" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0' }}>COD Calculator</Link>
             <Link href="/contact" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0' }}>Contact Us</Link>
             <Link href="/about" onClick={() => setDrawerOpen(false)} style={{ fontWeight: 600, padding: '8px 0', marginTop: 8 }}>About &amp; Contact</Link>
+            <div style={{ marginTop: 'auto', paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+              <ThemeToggle showLabel className="kv-theme-btn-drawer" />
+            </div>
           </aside>
         </div>
       )}

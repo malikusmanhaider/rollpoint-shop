@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Check, FolderTree, LayoutDashboard, LayoutGrid, List, Lock, LogOut,
+  Check, Eye, EyeOff, FolderTree, LayoutDashboard, LayoutGrid, List, Lock, LogOut,
   Package, Palette, Pencil, Plus, RotateCcw, Search, ShoppingBag, Sliders,
   Star, Store, Trash2, Upload
 } from 'lucide-react';
 import { applyThemeVars, DEFAULT_THEME, useStore } from '@/components/StoreContext';
 import { formatPKR } from '@/components/ProductCard';
+import { CopyButton } from '@/components/CopyButton';
 
 export default function AdminPage() {
   const { toast, refreshStoreData } = useStore();
@@ -19,6 +20,7 @@ export default function AdminPage() {
   // Login Form
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPass, setLoginPass] = useState('');
+  const [showPass, setShowPass] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
 
   // Admin Data
@@ -158,7 +160,12 @@ export default function AdminPage() {
   };
 
   if (authLoading) {
-    return <div style={{ padding: 80, textAlign: 'center' }}>Checking admin session…</div>;
+    return (
+      <div className="kv-page-loader" role="status" aria-live="polite">
+        <span className="spinner spinner-page" aria-hidden="true" />
+        <span className="kv-mono" style={{ fontSize: 12.5, color: 'var(--ink-2)' }}>Checking admin session…</span>
+      </div>
+    );
   }
 
   if (!admin) {
@@ -170,14 +177,34 @@ export default function AdminPage() {
           <p>Sign in with your QARVAN staff credentials.</p>
           <form onSubmit={handleLogin} style={{ display: 'grid', gap: 14 }}>
             <div className="kv-input-wrap">
-              <label>Admin Email</label>
-              <input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required placeholder="admin@qarvan.pk" />
+              <label htmlFor="admin-email">Admin Email</label>
+              <input id="admin-email" type="email" autoComplete="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required placeholder="admin@qarvan.pk" />
             </div>
             <div className="kv-input-wrap">
-              <label>Password</label>
-              <input type="password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} required placeholder="••••••••" />
+              <label htmlFor="admin-password">Password</label>
+              <div className="kv-pass-wrap">
+                <input
+                  id="admin-password"
+                  type={showPass ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={loginPass}
+                  onChange={(e) => setLoginPass(e.target.value)}
+                  required
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  className="kv-pass-toggle"
+                  onClick={() => setShowPass((v) => !v)}
+                  aria-label={showPass ? 'Hide password' : 'Show password'}
+                  title={showPass ? 'Hide password' : 'Show password'}
+                >
+                  {showPass ? <EyeOff style={{ width: 17, height: 17 }} /> : <Eye style={{ width: 17, height: 17 }} />}
+                </button>
+              </div>
             </div>
             <button type="submit" className="kv-btn-dark" disabled={loginBusy} style={{ justifyContent: 'center', marginTop: 6 }}>
+              {loginBusy && <span className="spinner spinner-btn" aria-hidden="true" />}
               {loginBusy ? 'Signing in…' : 'Sign In to Dashboard'}
             </button>
             <Link href="/" className="kv-btn-outline" style={{ justifyContent: 'center' }}>Back to Storefront</Link>
@@ -272,7 +299,12 @@ export default function AdminPage() {
                   <tbody>
                     {recentOrders.map((o) => (
                       <tr key={o.orderId} style={{ borderBottom: '1px solid var(--line)', fontSize: 13.5 }}>
-                        <td style={{ padding: 10 }} className="kv-mono">{o.orderId}</td>
+                        <td style={{ padding: 10 }} className="kv-mono">
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <span>{o.orderId}</span>
+                            <CopyButton value={o.orderId} label="" ariaLabel={`Copy order ID ${o.orderId}`} />
+                          </div>
+                        </td>
                         <td style={{ padding: 10 }}>{o.customerName} ({o.customerCity})</td>
                         <td style={{ padding: 10 }}>
                           {Array.isArray(o.items) && o.items.length > 0 ? (
@@ -819,7 +851,12 @@ export default function AdminPage() {
                         onClick={() => setOrderModal(o)}
                         style={{ borderBottom: '1px solid var(--line)', fontSize: 13, cursor: 'pointer' }}
                       >
-                        <td style={{ padding: 10 }} className="kv-mono">{o.orderId}</td>
+                        <td style={{ padding: 10 }} className="kv-mono">
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <span>{o.orderId}</span>
+                            <CopyButton value={o.orderId} label="" ariaLabel={`Copy order ID ${o.orderId}`} />
+                          </div>
+                        </td>
                         <td style={{ padding: 10 }}>
                           <strong>{o.customerName}</strong><br />
                           <span>{o.customerPhone} · {o.customerCity}</span><br />
@@ -1691,7 +1728,10 @@ export default function AdminPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
               <div>
                 <p className="kv-kicker" style={{ margin: 0 }}>Order Details</p>
-                <h2 className="kv-display kv-mono" style={{ fontSize: 22, margin: '4px 0 2px' }}>{orderModal.orderId}</h2>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '4px 0 2px' }}>
+                  <h2 className="kv-display kv-mono" style={{ fontSize: 22, margin: 0 }}>{orderModal.orderId}</h2>
+                  <CopyButton value={orderModal.orderId} label="Copy" ariaLabel="Copy order ID" />
+                </div>
                 {orderModal.createdAt && (
                   <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>
                     {new Date(orderModal.createdAt).toLocaleString()}
@@ -1726,7 +1766,17 @@ export default function AdminPage() {
             <div style={{ padding: 14, borderRadius: 14, background: 'var(--paper)', border: '1px solid var(--line)', marginBottom: 14, display: 'grid', gap: 6, fontSize: 13 }}>
               <div style={{ fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--muted)' }}>Customer Information</div>
               <div><strong>Name:</strong> {orderModal.customerName}</div>
-              <div><strong>Phone:</strong> <a href={`tel:${orderModal.customerPhone}`} style={{ color: 'var(--accent)', fontWeight: 600 }}>{orderModal.customerPhone}</a></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><strong>Phone:</strong> <a href={`tel:${orderModal.customerPhone}`} style={{ color: 'var(--accent)', fontWeight: 600 }}>{orderModal.customerPhone}</a><CopyButton value={orderModal.customerPhone} label="Copy" ariaLabel="Copy customer phone" /></div>
+              {orderModal.utm?.utm_source && (
+                <div style={{ marginTop: 4, padding: '6px 10px', borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--line)', fontSize: 12 }}>
+                  <strong>Source (UTM):</strong>{' '}
+                  <span className="kv-mono">
+                    {orderModal.utm.utm_source}
+                    {orderModal.utm.utm_medium ? ` / ${orderModal.utm.utm_medium}` : ''}
+                    {orderModal.utm.utm_campaign ? ` · ${orderModal.utm.utm_campaign}` : ''}
+                  </span>
+                </div>
+              )}
               {orderModal.customerEmail && <div><strong>Email:</strong> {orderModal.customerEmail}</div>}
               <div><strong>City:</strong> {orderModal.customerCity}</div>
               <div><strong>Address:</strong> {orderModal.customerAddress}</div>

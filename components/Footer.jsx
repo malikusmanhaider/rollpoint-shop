@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Clock, MessageCircle } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { formatPKR } from './ProductCard';
+import { CopyButton } from './CopyButton';
 
 export function Footer() {
   const pathname = usePathname();
@@ -31,9 +32,16 @@ export function Footer() {
             <p style={{ fontSize: 18, lineHeight: 1.65, color: 'rgba(251,250,247,0.88)', maxWidth: 440, margin: 0 }}>
               {aboutText}
             </p>
-            <div style={{ marginTop: 20, display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 13, color: 'rgba(251,250,247,0.7)' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <MessageCircle style={{ width: 14, height: 14 }} /> {settings?.whatsappNumber || '0308 9134302'}
+            <div style={{ marginTop: 20, display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 13, color: 'rgba(251,250,247,0.7)', alignItems: 'center' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <MessageCircle style={{ width: 14, height: 14 }} />
+                <span>{settings?.whatsappNumber || '0308 9134302'}</span>
+                <CopyButton
+                  value={settings?.whatsappNumber || '0308 9134302'}
+                  label="Copy"
+                  ariaLabel="Copy WhatsApp number"
+                  className="kv-copy-btn-inv"
+                />
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <Clock style={{ width: 14, height: 14 }} /> {settings?.contactHours || 'Mon–Sat · 10:00 am – 8:00 pm'}

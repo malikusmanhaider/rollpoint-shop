@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { useStore } from '@/components/StoreContext';
 import { formatPKR } from '@/components/ProductCard';
+import { CopyButton } from '@/components/CopyButton';
 
 export default function AboutPage() {
   const { settings, shippingRate } = useStore();
@@ -40,7 +41,7 @@ export default function AboutPage() {
             <h3 className="kv-display" style={{ fontSize: 24, margin: '0 0 8px' }}>Contact us</h3>
             <p style={{ color: 'var(--ink-2)', fontSize: 13.5, marginBottom: 20 }}>We reply fastest on WhatsApp during business hours.</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 14 }}>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Phone style={{ width: 17, height: 17, color: 'var(--accent)' }} /><span><strong>WhatsApp:</strong> {settings?.whatsappNumber || '0308 9134302'}</span></div>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><Phone style={{ width: 17, height: 17, color: 'var(--accent)' }} /><span><strong>WhatsApp:</strong> {settings?.whatsappNumber || '0308 9134302'}</span><CopyButton value={settings?.whatsappNumber || '0308 9134302'} label="Copy" ariaLabel="Copy WhatsApp number" /></div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Mail style={{ width: 17, height: 17, color: 'var(--accent)' }} /><span><strong>Email:</strong> {settings?.contactEmail || 'malikusmanhaider0346@gmail.com'}</span></div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><MapPin style={{ width: 17, height: 17, color: 'var(--accent)', flexShrink: 0, marginTop: 3 }} /><span><strong>Address:</strong> {settings?.contactAddress || 'Phase 2 Islamabad, Pakistan'}</span></div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Clock style={{ width: 17, height: 17, color: 'var(--accent)' }} /><span><strong>Hours:</strong> {settings?.contactHours || 'Mon–Sat · 10:00 am – 8:00 pm'}</span></div>

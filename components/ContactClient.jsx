@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Clock, MapPin, MessageCircle, Send } from 'lucide-react';
 import { useStore } from './StoreContext';
+import { CopyButton } from './CopyButton';
 
 const WA_INTL = '923089134302';
 const WA_DISPLAY = '0308 9134302';
@@ -150,9 +151,12 @@ export function ContactClient() {
             <span>Chat on WhatsApp</span>
           </a>
 
-          <p className="kv-mono" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
-            WhatsApp: <a href={`https://wa.me/${WA_INTL}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{WA_DISPLAY}</a>
-          </p>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <p className="kv-mono" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
+              WhatsApp: <a href={`https://wa.me/${WA_INTL}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{WA_DISPLAY}</a>
+            </p>
+            <CopyButton value={WA_DISPLAY} label="Copy" ariaLabel="Copy WhatsApp number" />
+          </div>
         </div>
 
         {/* Social Channels */}
@@ -258,9 +262,12 @@ export function ContactClient() {
               </span>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 4 }}>WhatsApp Number</div>
-                <a href={`https://wa.me/${WA_INTL}`} target="_blank" rel="noopener noreferrer" className="kv-mono" style={{ fontWeight: 700, fontSize: 15, color: 'var(--accent)', textDecoration: 'underline' }}>
-                  {WA_DISPLAY}
-                </a>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <a href={`https://wa.me/${WA_INTL}`} target="_blank" rel="noopener noreferrer" className="kv-mono" style={{ fontWeight: 700, fontSize: 15, color: 'var(--accent)', textDecoration: 'underline' }}>
+                    {WA_DISPLAY}
+                  </a>
+                  <CopyButton value={WA_DISPLAY} label="Copy" ariaLabel="Copy WhatsApp number" />
+                </div>
               </div>
             </div>
           </div>

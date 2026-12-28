@@ -9,6 +9,10 @@ import { Header } from '@/components/Header';
 import { BagDrawer } from '@/components/BagDrawer';
 import { Footer } from '@/components/Footer';
 import { GoogleAnalytics } from '@/components/GoogleAnalytics';
+import { ScrollProgress } from '@/components/ScrollProgress';
+import { CookieBanner } from '@/components/CookieBanner';
+import { FloatingActions } from '@/components/FloatingActions';
+import { UtmTracker } from '@/components/UtmTracker';
 import { sanitizeSettingsObject } from '@/lib/seo';
 
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' });
@@ -101,17 +105,29 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en" suppressHydrationWarning className={`${bricolage.variable} ${instrument.variable} ${mono.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('qarvan_theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
+        <a href="#app" className="skip-to-content">Skip to content</a>
         <GoogleAnalytics />
         <StoreProvider
           initialSettings={settings}
           initialCategories={categories}
           initialProducts={products}
         >
+          <ScrollProgress />
+          <UtmTracker />
           <Header />
-          <main id="app">{children}</main>
+          <main id="app" tabIndex={-1}>{children}</main>
           <Footer />
           <BagDrawer />
+          <FloatingActions />
+          <CookieBanner />
         </StoreProvider>
       </body>
     </html>

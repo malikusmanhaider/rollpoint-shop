@@ -26,7 +26,8 @@ export default function ReturnPolicyPage() {
     <div className="container" style={{ padding: '36px 0 56px', maxWidth: 860 }}>
       <div className="kv-checkout-tile">
         <p className="kv-kicker">// Policy</p>
-        <h1 className="kv-sec-title" style={{ marginBottom: 20 }}>Return &amp; Refund Policy</h1>
+        <h1 className="kv-sec-title" style={{ marginBottom: 8 }}>Return &amp; Refund Policy</h1>
+        <p className="kv-last-updated kv-mono">Last updated: December 29, 2026</p>
         <div className="prose" style={{ color: 'var(--ink-2)', lineHeight: 1.75, display: 'grid', gap: 14 }}>
           <p>At QARVAN, we inspect every item before dispatch. If you receive a damaged, defective, or wrong item, we are here to make it right.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>7-Day Replacement &amp; Return Window</h2>

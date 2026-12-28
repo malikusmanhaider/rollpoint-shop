@@ -66,6 +66,7 @@ export async function POST(request) {
       customerAddress,
       customerCity,
       customerNotes,
+      utm: rawUtm,
     } = body;
 
     const requestedItems = Array.isArray(rawItems) && rawItems.length > 0
@@ -190,6 +191,17 @@ export async function POST(request) {
       customerCity: cleanCity,
       customerNotes: sanitizeStr(customerNotes, 300),
       orderStatus: 'Pending',
+      ...(rawUtm && typeof rawUtm === 'object' ? {
+        utm: {
+          utm_source: sanitizeStr(rawUtm.utm_source, 120),
+          utm_medium: sanitizeStr(rawUtm.utm_medium, 120),
+          utm_campaign: sanitizeStr(rawUtm.utm_campaign, 120),
+          utm_term: sanitizeStr(rawUtm.utm_term, 120),
+          utm_content: sanitizeStr(rawUtm.utm_content, 120),
+          landingPath: sanitizeStr(rawUtm.landingPath, 240),
+          referrer: sanitizeStr(rawUtm.referrer, 240),
+        },
+      } : {}),
     };
 
     const whatsappMessage = buildWhatsAppMessage(orderData);

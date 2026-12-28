@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowRight, Banknote, MessageCircle, ShieldCheck, X } from 'lucide-react';
 import { useStore } from '@/components/StoreContext';
 import { formatPKR } from '@/components/ProductCard';
+import { CopyButton } from '@/components/CopyButton';
+import { getSavedUtmParams } from '@/lib/utm';
 
 export default function CheckoutPage() {
   const { bag, bagCount, bagSubtotal, shippingRate, settings, products, removeFromBag, changeBagVariation, clearBag, toast } = useStore();
@@ -36,12 +38,14 @@ export default function CheckoutPage() {
           <p style={{ color: 'var(--ink-2)', lineHeight: 1.6 }}>
             {isCod ? (
               <>
-                Your order (<strong>{doneOrder.orderId}</strong>) has been placed. Please pay{' '}
+                Your order (<strong className="kv-mono">{doneOrder.orderId}</strong>{' '}
+                <CopyButton value={doneOrder.orderId} label="Copy" ariaLabel="Copy order number" style={{ verticalAlign: 'middle', marginLeft: 2 }} />) has been placed. Please pay{' '}
                 <strong>{formatPKR(doneOrder.total)}</strong> (including {codFeePercent}% COD fee) in cash when your parcel arrives.
               </>
             ) : (
               <>
-                Your order (<strong>{doneOrder.orderId}</strong>) has been saved. Please send your advance payment of{' '}
+                Your order (<strong className="kv-mono">{doneOrder.orderId}</strong>{' '}
+                <CopyButton value={doneOrder.orderId} label="Copy" ariaLabel="Copy order number" style={{ verticalAlign: 'middle', marginLeft: 2 }} />) has been saved. Please send your advance payment of{' '}
                 <strong>{formatPKR(doneOrder.total)}</strong> via WhatsApp so we can dispatch within 24 hours.
               </>
             )}
@@ -81,6 +85,7 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     try {
+      const utm = getSavedUtmParams();
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -97,6 +102,7 @@ export default function CheckoutPage() {
           customerAddress: address.trim(),
           customerCity: city.trim(),
           customerNotes: notes.trim(),
+          utm: utm || undefined,
         }),
       }).then((r) => r.json());
 
@@ -214,7 +220,7 @@ export default function CheckoutPage() {
           </div>
 
           <button type="submit" className="kv-btn-dark" disabled={submitting} style={{ width: '100%', justifyContent: 'center', marginTop: 22, padding: 15 }}>
-            <MessageCircle style={{ width: 17, height: 17 }} />
+            {submitting ? <span className="spinner spinner-btn" aria-hidden="true" /> : <MessageCircle style={{ width: 17, height: 17 }} />}
             {submitting
               ? 'Placing Order…'
               : activePayment === 'cod'

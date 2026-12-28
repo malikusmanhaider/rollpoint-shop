@@ -26,7 +26,8 @@ export default function TermsPage() {
     <div className="container" style={{ padding: '36px 0 56px', maxWidth: 860 }}>
       <div className="kv-checkout-tile">
         <p className="kv-kicker">// Policy</p>
-        <h1 className="kv-sec-title" style={{ marginBottom: 20 }}>Terms &amp; Conditions</h1>
+        <h1 className="kv-sec-title" style={{ marginBottom: 8 }}>Terms &amp; Conditions</h1>
+        <p className="kv-last-updated kv-mono">Last updated: December 29, 2026</p>
         <div className="prose" style={{ color: 'var(--ink-2)', lineHeight: 1.75, display: 'grid', gap: 14 }}>
           <p>By placing an order on QARVAN, you agree to the following terms and conditions.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>Pricing &amp; Payment</h2>
