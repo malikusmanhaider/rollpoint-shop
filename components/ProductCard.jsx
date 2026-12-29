@@ -36,13 +36,13 @@ export function ProductCard({ product }) {
 
       <div className="p-body">
         <div className="kv-p-toprow">
-          <div style={{ minWidth: 0, flex: 1 }}>
+          <div className="kv-p-main" style={{ minWidth: 0, flex: 1 }}>
             <span className="p-cat">{product.categoryName || product.category}</span>
             <h3 className="p-name">
               <Link href={`/product/${product.slug}`}>{displayName}</Link>
             </h3>
           </div>
-          <div style={{ textAlign: 'right', flexShrink: 0 }}>
+          <div className="kv-p-price" style={{ textAlign: 'right', flexShrink: 0 }}>
             <span className="price-now">{formatPKR(product.price)}</span>
             {product.oldPrice ? <s className="price-old">{formatPKR(product.oldPrice)}</s> : null}
           </div>

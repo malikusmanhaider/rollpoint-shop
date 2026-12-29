@@ -1151,6 +1151,48 @@ img {
   color: var(--ink-2);
 }
 
+/* Mobile: title ko card ki poori width do. Category aur price pehli
+   row mein rehte hain, title dusri row mein full width par 2 lines
+   tak wrap hota hai, ellipsis sirf us ke baad aata hai. */
+@media (max-width: 760px) {
+  .kv-p-toprow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+
+  .kv-p-main {
+    display: contents;
+  }
+
+  .kv-p-toprow .p-cat {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+
+  .kv-p-toprow .kv-p-price {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .kv-p-toprow .p-name {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
+  }
+}
+
 /* ============================================================================
    5. EDITORIAL DEAL BANNER & TRUST STEPS
    ============================================================================ */
