@@ -14,7 +14,7 @@ const SOCIAL_CHANNELS = [
   {
     name: 'Facebook',
     handle: 'Qarvan',
-    href: 'https://www.facebook.com/qarvan.pk',
+    href: 'https://www.facebook.com/61597983807463',
     color: '#1877F2',
     icon: (
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ width: 22, height: 22 }}>
