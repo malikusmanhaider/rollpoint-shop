@@ -34,6 +34,9 @@ export default function PrivacyPolicyPage() {
           <p>When you place an order, we collect your name, phone/WhatsApp number, optional email address, delivery address, and city solely to process and deliver your order.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>How We Use Your Information</h2>
           <p>Your details are used strictly for order confirmation, courier dispatch, delivery updates, and customer support. We never sell or rent your personal information to third parties.</p>
+          <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>Analytics and Third-Party Services</h2>
+          <p>We use Google Analytics to understand how visitors use our website, such as which pages are viewed, how long visits last, and the general type of device and browser used. Google Analytics may use cookies and similar technologies, and information such as your IP address and approximate location may be processed by Google in accordance with Google&apos;s privacy policy. This helps us improve our website and products. You can limit or block cookies through your browser settings, or use Google&apos;s Analytics opt-out tools, if you do not want this information collected.</p>
+          <p>We use Cloudinary to store, optimise, and deliver product and website images. When your browser loads these images, Cloudinary may receive technical information such as your IP address, browser type, and the image requested, in accordance with Cloudinary&apos;s privacy policy. We do not send your order details to Cloudinary.</p>
           <h2 style={{ fontSize: 18, color: 'var(--ink)', margin: '8px 0 0' }}>Local Storage</h2>
           <p>Your shopping bag items are saved locally in your browser so your cart stays intact while browsing.</p>
           <p style={{ marginTop: 12 }}>
