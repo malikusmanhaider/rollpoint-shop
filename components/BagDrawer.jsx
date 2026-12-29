@@ -86,7 +86,7 @@ export function BagDrawer() {
 
           <div className="kv-bag-notice">
             <ShieldCheck style={{ width: 16, height: 16, color: 'var(--accent)', flexShrink: 0 }} />
-            <span><strong>Advance Pay (Free)</strong> or <strong>COD (+6%)</strong> · Flat {formatPKR(shippingRate)} shipping</span>
+            <span><strong>Advance Pay</strong> or <strong>COD</strong> · Flat {formatPKR(shippingRate)} shipping</span>
           </div>
 
           <div className="kv-bag-body">

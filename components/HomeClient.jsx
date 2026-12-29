@@ -154,7 +154,7 @@ export function HomeClient({ realReviewStats = null }) {
   const hasCoreKeywords = /mini\s*printer/i.test(rawHeroSubtitle) && /thermal\s*roll/i.test(rawHeroSubtitle);
   const heroSubtitle = (rawHeroSubtitle && hasCoreKeywords)
     ? rawHeroSubtitle
-    : `Portable thermal printers, 57mm paper rolls, rechargeable USB fans, party supplies and everyday essentials — delivered across Pakistan with flat ${formatPKR(shippingRate)} shipping, Advance Payment or Cash on Delivery (+6%).`;
+    : `Portable thermal printers, 57mm paper rolls, rechargeable USB fans, party supplies and everyday essentials — delivered across Pakistan with flat ${formatPKR(shippingRate)} shipping, Advance Payment or Cash on Delivery.`;
 
   const rawStats = sanitizeBrand(settings?.heroStats || '');
   const cleanStats = /1,?200\+\s*happy\s*customers/i.test(rawStats) || !rawStats
@@ -165,7 +165,7 @@ export function HomeClient({ realReviewStats = null }) {
     'Pocket Printers & Thermal Rolls',
     'Smart Gadgets',
     'Everyday Essentials',
-    'COD (+6%) & Advance Pay',
+    'COD & Advance Pay',
     `Flat ${formatPKR(shippingRate)} Shipping`,
     '24h Nationwide Dispatch',
   ];
@@ -423,7 +423,7 @@ export function HomeClient({ realReviewStats = null }) {
           <div className="kv-steps-grid">
             <div className="kv-step-tile"><span className="kv-step-num">01</span><h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Pick your product</h3><p style={{ margin: 0, color: 'var(--ink-2)', fontSize: 13.5, lineHeight: 1.5 }}>Browse gadgets, everyday essentials &amp; accessories — no account needed.</p></div>
             <div className="kv-step-tile"><span className="kv-step-num">02</span><h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Add to Bag &amp; Checkout</h3><p style={{ margin: 0, color: 'var(--ink-2)', fontSize: 13.5, lineHeight: 1.5 }}>{`Fill name, phone & address. Total calculates live with flat ${formatPKR(shippingRate)} shipping.`}</p></div>
-            <div className="kv-step-tile"><span className="kv-step-num">03</span><h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Confirm &amp; Dispatch</h3><p style={{ margin: 0, color: 'var(--ink-2)', fontSize: 13.5, lineHeight: 1.5 }}>Pay via Advance Payment (no extra fee) or Cash on Delivery (+6% COD fee). Dispatched within 24 hours — delivery in 2–4 working days.</p></div>
+            <div className="kv-step-tile"><span className="kv-step-num">03</span><h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Confirm &amp; Dispatch</h3><p style={{ margin: 0, color: 'var(--ink-2)', fontSize: 13.5, lineHeight: 1.5 }}>Pay via Advance Payment or Cash on Delivery. Dispatched within 24 hours — delivery in 2–4 working days.</p></div>
           </div>
         </div>
       </section>

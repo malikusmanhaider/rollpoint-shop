@@ -222,7 +222,7 @@ export function ProductDetailClient({ product, related = [] }) {
               <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink-2)', display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 <span>7-Day Replacement</span>
                 <span>·</span>
-                <span>Advance Pay (Free) or COD (+6%)</span>
+                <span>Advance Pay or COD</span>
               </div>
             </div>
 
@@ -312,7 +312,7 @@ export function ProductDetailClient({ product, related = [] }) {
             </div>
 
             <div className="kv-pdp-trust-list">
-              <div><ShieldCheck /><span><strong>COD (+6% fee) &amp; Advance Payment</strong> — Cash on Delivery or JazzCash, Easypaisa &amp; Bank Transfer</span></div>
+              <div><ShieldCheck /><span><strong>COD &amp; Advance Payment</strong> — Cash on Delivery or JazzCash, Easypaisa &amp; Bank Transfer</span></div>
               <div><Truck /><span><strong>Flat {formatPKR(shippingRate)} Shipping</strong> — Delivered nationwide across Pakistan</span></div>
               <div>
                 <MessageCircle />

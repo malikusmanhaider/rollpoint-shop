@@ -17,7 +17,7 @@ export function Footer() {
   const brandName = (settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN';
   const aboutText = (settings?.footerAboutText && !/rolls\s*point/i.test(settings.footerAboutText))
     ? settings.footerAboutText
-    : 'QARVAN supplies mini printers, thermal rolls and smart gadgets across Pakistan — dispatched within 24 hours with Cash on Delivery (+6% COD fee) or Advance Payment.';
+    : 'QARVAN supplies mini printers, thermal rolls and smart gadgets across Pakistan — dispatched within 24 hours with Cash on Delivery or Advance Payment.';
 
   return (
     <footer className="kv-footer-wrap">
@@ -85,7 +85,7 @@ export function Footer() {
         <div className="kv-footer-meta">
           <span>{`© ${new Date().getFullYear()} ${brandName}`}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span className="kv-mono">{`COD (+6%) & Advance Payment · Flat ${formatPKR(shippingRate)} shipping`}</span>
+            <span className="kv-mono">{`COD & Advance Payment · Flat ${formatPKR(shippingRate)} shipping`}</span>
           </div>
         </div>
 
