@@ -11,6 +11,7 @@ import {
   getProductDisplayName,
   getProductShortDescription,
 } from '@/lib/seo';
+import { PRODUCT_FAQS } from '@/lib/productFaqs';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,12 +92,29 @@ export default async function ProductPage({ params }) {
     { name: displayName, url: `/product/${product.slug}` },
   ]);
 
+  const faqs = PRODUCT_FAQS[product.slug] || [];
+  const faqSchema = faqs.length ? {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  } : null;
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -105,6 +123,19 @@ export default async function ProductPage({ params }) {
         product={JSON.parse(JSON.stringify({ ...product, reviews }))}
         related={JSON.parse(JSON.stringify(related))}
       />
+      {faqs.length > 0 && (
+        <section className="container" style={{ padding: '8px 0 56px' }}>
+          <h2 className="kv-sec-title" style={{ marginBottom: 18 }}>Frequently Asked Questions</h2>
+          <div className="faq">
+            {faqs.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }
