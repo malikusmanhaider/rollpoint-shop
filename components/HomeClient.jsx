@@ -7,6 +7,7 @@ import { useStore } from '@/components/StoreContext';
 import { ProductCard, formatPKR } from '@/components/ProductCard';
 import { getProductDisplayName, sanitizeBrand } from '@/lib/seo';
 import { optimizeImageUrl } from '@/lib/helpers';
+import { HOME_CATEGORY_IMAGES, HOME_PRODUCT_IMAGES } from '@/lib/homeProductImages';
 
 export function HomeClient({ realReviewStats = null }) {
   const { settings, categories, products, shippingRate, addToBag } = useStore();
@@ -52,7 +53,7 @@ export function HomeClient({ realReviewStats = null }) {
         const fallback = !isNoLink ? (featuredPool[i % Math.max(1, featuredPool.length)] || null) : null;
         const target = linked || (!isNoLink && (!b.link || b.link === '/shop' || b.link === '#/shop') ? fallback : null);
         return {
-          image: b.image || (target?.images?.[0]) || settings?.heroImage || 'https://picsum.photos/600/600',
+          image: b.image || (target && HOME_PRODUCT_IMAGES[target.slug]) || (target?.images?.[0]) || settings?.heroImage || 'https://picsum.photos/600/600',
           title: target ? getProductDisplayName(target) : (sanitizeBrand(settings?.websiteName) || 'QARVAN'),
           href: isNoLink ? '' : (target ? `/product/${target.slug}` : (b.link?.replace(/^#/, '') || '/shop')),
           noLink: isNoLink,
@@ -62,7 +63,7 @@ export function HomeClient({ realReviewStats = null }) {
     }
 
     return featuredPool.slice(0, 5).map((p) => ({
-      image: p.images?.[0] || 'https://picsum.photos/600/600',
+      image: HOME_PRODUCT_IMAGES[p.slug] || p.images?.[0] || 'https://picsum.photos/600/600',
       title: getProductDisplayName(p),
       href: `/product/${p.slug}`,
       noLink: false,
@@ -248,7 +249,7 @@ export function HomeClient({ realReviewStats = null }) {
                 {visibleCategories.map((c) => (
                   <Link key={c.slug} href={`/category/${c.slug}`} className="el-dept-link">
                     <span className="el-dept-thumb">
-                      <img src={optimizeImageUrl(c.image || 'https://picsum.photos/80/80', 120)} alt="" loading="lazy" />
+                      <img src={optimizeImageUrl(HOME_CATEGORY_IMAGES[c.slug] || c.image || 'https://picsum.photos/80/80', 120)} alt="" loading="lazy" />
                     </span>
                     <span className="el-dept-name">{c.name}</span>
                     <span className="el-dept-meta">
@@ -353,7 +354,7 @@ export function HomeClient({ realReviewStats = null }) {
                   </div>
                   <span className="kv-cat-arrow"><ArrowRight style={{ width: 16, height: 16 }} /></span>
                 </div>
-                <img className="kv-cat-img" src={optimizeImageUrl(c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`, 500)} alt={c.name} loading="lazy" />
+                <img className="kv-cat-img" src={optimizeImageUrl(HOME_CATEGORY_IMAGES[c.slug] || c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`, 500)} alt={c.name} loading="lazy" />
               </Link>
             ))}
             {visibleCategories.slice(0, 5).map((c) => (
@@ -363,7 +364,7 @@ export function HomeClient({ realReviewStats = null }) {
                     <h3 className="kv-cat-name">{c.name}</h3>
                   </div>
                 </div>
-                <img className="kv-cat-img" src={optimizeImageUrl(c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`, 500)} alt={c.name} loading="lazy" />
+                <img className="kv-cat-img" src={optimizeImageUrl(HOME_CATEGORY_IMAGES[c.slug] || c.image || `https://picsum.photos/seed/rp-cat-${c.slug}/400/400.jpg`, 500)} alt={c.name} loading="lazy" />
               </Link>
             ))}
           </div>

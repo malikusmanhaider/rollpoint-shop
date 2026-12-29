@@ -5,6 +5,7 @@ import { ShoppingBag, Star } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { getProductDisplayName } from '@/lib/seo';
 import { optimizeImageUrl } from '@/lib/helpers';
+import { HOME_PRODUCT_IMAGES } from '@/lib/homeProductImages';
 
 export function formatPKR(n) {
   return 'Rs. ' + Number(n || 0).toLocaleString('en-US');
@@ -16,8 +17,9 @@ export function ProductCard({ product }) {
   const disc = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
   const out = product.stock <= 0;
   const hasVariants = Array.isArray(product.variations) && product.variations.length > 0;
-  const img0 = (product.images && product.images[0]) || 'https://picsum.photos/600/600';
-  const img1 = (product.images && product.images[1]) || img0;
+  const homeImg = HOME_PRODUCT_IMAGES[product.slug];
+  const img0 = homeImg || (product.images && product.images[0]) || 'https://picsum.photos/600/600';
+  const img1 = homeImg || (product.images && product.images[1]) || img0;
 
   return (
     <article className="p-card">
