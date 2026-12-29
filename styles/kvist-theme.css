@@ -2504,7 +2504,7 @@ body.is-admin-route .admin-sidebar-foot .btn {
   .kv-mob-banner {
     position: relative;
     width: 100%;
-    height: 205px;
+    aspect-ratio: 900 / 410;
     background: var(--hero-card-bg, #ebe2d4);
     overflow: hidden;
   }
