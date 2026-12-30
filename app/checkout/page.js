@@ -18,7 +18,24 @@ export default function CheckoutPage() {
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [doneOrder, setDoneOrder] = useState(null);
+
+  // Same checks as submit, per field. Error shows when a field is left
+  // (blur) or on submit — never while the customer is still typing.
+  const validateField = (field, value) => {
+    if (field === 'name') return value.trim().length < 2 ? 'Please write your full name.' : '';
+    if (field === 'phone') return /^(\+?92|0)?3\d{2}[- ]?\d{7}$/.test(value.replace(/[\s-]/g, '')) ? '' : 'Please write an 11-digit mobile number (03XXXXXXXXX).';
+    if (field === 'email') return !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? '' : 'This email does not look right.';
+    if (field === 'address') return value.trim().length < 6 ? 'Please write your full delivery address.' : '';
+    if (field === 'city') return value.trim().length < 2 ? 'Please write your city.' : '';
+    return '';
+  };
+  const checkOnBlur = (field, value) =>
+    setFieldErrors((prev) => ({ ...prev, [field]: validateField(field, value) }));
+  // While typing, only clear an already-shown error once it is fixed.
+  const clearIfFixed = (field, value) =>
+    setFieldErrors((prev) => (prev[field] && !validateField(field, value) ? { ...prev, [field]: '' } : prev));
 
   const codEnabled = settings?.codEnabled !== false;
   const codFeePercent = settings?.codFeePercent !== undefined ? Number(settings.codFeePercent) : 6;
@@ -78,7 +95,15 @@ export default function CheckoutPage() {
     e.preventDefault();
     if (submitting) return; // Double-click protection (Checklist Section 6)
 
-    if (name.trim().length < 2 || !/^(\+?92|0)?3\d{2}[- ]?\d{7}$/.test(phone.replace(/[\s-]/g, '')) || address.trim().length < 6 || city.trim().length < 2) {
+    const errors = {
+      name: validateField('name', name),
+      phone: validateField('phone', phone),
+      email: validateField('email', email),
+      address: validateField('address', address),
+      city: validateField('city', city),
+    };
+    if (errors.name || errors.phone || errors.address || errors.city) {
+      setFieldErrors(errors);
       toast('Please fill valid name, 11-digit mobile number (03XXXXXXXXX), full address, and city.', 'error');
       return;
     }
@@ -133,23 +158,28 @@ export default function CheckoutPage() {
           <div className="kv-field-grid">
             <div className="kv-input-wrap">
               <label htmlFor="co-name">Full name *</label>
-              <input id="co-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ahmed Khan" required />
+              <input id="co-name" value={name} onChange={(e) => { setName(e.target.value); clearIfFixed('name', e.target.value); }} onBlur={(e) => checkOnBlur('name', e.target.value)} className={fieldErrors.name ? 'kv-input-invalid' : undefined} aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? 'co-name-error' : undefined} placeholder="e.g. Ahmed Khan" required />
+              {fieldErrors.name && <span className="kv-field-error" id="co-name-error" role="alert">{fieldErrors.name}</span>}
             </div>
             <div className="kv-input-wrap">
               <label htmlFor="co-phone">WhatsApp / Mobile number *</label>
-              <input id="co-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03XX XXXXXXX" required />
+              <input id="co-phone" value={phone} onChange={(e) => { setPhone(e.target.value); clearIfFixed('phone', e.target.value); }} onBlur={(e) => checkOnBlur('phone', e.target.value)} className={fieldErrors.phone ? 'kv-input-invalid' : undefined} aria-invalid={Boolean(fieldErrors.phone)} aria-describedby={fieldErrors.phone ? 'co-phone-error' : undefined} placeholder="03XX XXXXXXX" required />
+              {fieldErrors.phone && <span className="kv-field-error" id="co-phone-error" role="alert">{fieldErrors.phone}</span>}
             </div>
             <div className="kv-input-wrap" style={{ gridColumn: '1 / -1' }}>
               <label htmlFor="co-email">Email (optional)</label>
-              <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              <input id="co-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); clearIfFixed('email', e.target.value); }} onBlur={(e) => checkOnBlur('email', e.target.value)} className={fieldErrors.email ? 'kv-input-invalid' : undefined} aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'co-email-error' : undefined} placeholder="you@example.com" />
+              {fieldErrors.email && <span className="kv-field-error" id="co-email-error" role="alert">{fieldErrors.email}</span>}
             </div>
             <div className="kv-input-wrap" style={{ gridColumn: '1 / -1' }}>
               <label htmlFor="co-address">Full delivery address *</label>
-              <textarea id="co-address" rows={2} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House / shop no., street, area landmark…" required />
+              <textarea id="co-address" rows={2} value={address} onChange={(e) => { setAddress(e.target.value); clearIfFixed('address', e.target.value); }} onBlur={(e) => checkOnBlur('address', e.target.value)} className={fieldErrors.address ? 'kv-input-invalid' : undefined} aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? 'co-address-error' : undefined} placeholder="House / shop no., street, area landmark…" required />
+              {fieldErrors.address && <span className="kv-field-error" id="co-address-error" role="alert">{fieldErrors.address}</span>}
             </div>
             <div className="kv-input-wrap">
               <label htmlFor="co-city">City *</label>
-              <input id="co-city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Islamabad" required />
+              <input id="co-city" value={city} onChange={(e) => { setCity(e.target.value); clearIfFixed('city', e.target.value); }} onBlur={(e) => checkOnBlur('city', e.target.value)} className={fieldErrors.city ? 'kv-input-invalid' : undefined} aria-invalid={Boolean(fieldErrors.city)} aria-describedby={fieldErrors.city ? 'co-city-error' : undefined} placeholder="e.g. Islamabad" required />
+              {fieldErrors.city && <span className="kv-field-error" id="co-city-error" role="alert">{fieldErrors.city}</span>}
             </div>
             <div className="kv-input-wrap">
               <label htmlFor="co-notes">Order notes (optional)</label>

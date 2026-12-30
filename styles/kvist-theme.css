@@ -4006,3 +4006,37 @@ body.is-admin-route .admin-sidebar-foot .btn {
     text-decoration: underline !important;
   }
 }
+/* Loading skeleton (page/product shape while loading, no spinner) */
+.kv-skeleton-wrap { padding: 36px 16px 56px; min-height: 46vh; }
+.kv-skeleton {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(100deg, var(--line) 40%, var(--paper) 50%, var(--line) 60%);
+  background-size: 200% 100%;
+  animation: kv-skeleton-shimmer 1.3s ease-in-out infinite;
+}
+@keyframes kv-skeleton-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kv-skeleton { animation: none; }
+}
+.kv-skeleton-title { width: min(340px, 70%); height: 38px; margin-bottom: 14px; }
+.kv-skeleton-line { width: min(520px, 90%); height: 16px; margin-bottom: 22px; }
+.kv-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 900px) { .kv-skeleton-grid { grid-template-columns: repeat(2, 1fr); } }
+.kv-skeleton-card { display: grid; gap: 10px; }
+.kv-skeleton-img { aspect-ratio: 1 / 1; border-radius: 18px; }
+.kv-skeleton-card .kv-skeleton-line { width: 85%; height: 14px; margin: 0; }
+.kv-skeleton-card .kv-skeleton-line-short { width: 55%; }
+.kv-skeleton-btn { width: 60%; height: 36px; border-radius: 999px; }
+
+/* Checkout field error (shown on blur / submit, not while typing) */
+.kv-field-error { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: #b3261e; }
+.kv-input-wrap input.kv-input-invalid,
+.kv-input-wrap textarea.kv-input-invalid { border-color: #b3261e; }
