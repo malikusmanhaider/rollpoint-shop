@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useStore } from './StoreContext';
@@ -65,6 +65,43 @@ export function BagDrawer() {
   const { bag, bagOpen, setBagOpen, bagCount, bagSubtotal, shippingRate, updateBagQty, removeFromBag, flyItems } = useStore();
   const ship = bag.length ? shippingRate : 0;
   const total = bagSubtotal + ship;
+  // Mobile bottom sheet: drag the handle down to close (desktop keeps the side drawer).
+  const [dragY, setDragY] = useState(0);
+  const dragRef = useRef(null);
+
+  useEffect(() => {
+    if (!bagOpen) {
+      setDragY(0);
+      return undefined;
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') setBagOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [bagOpen, setBagOpen]);
+
+  const onHandlePointerDown = (e) => {
+    dragRef.current = { startY: e.clientY, lastY: e.clientY };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onHandlePointerMove = (e) => {
+    if (!dragRef.current) return;
+    dragRef.current.lastY = e.clientY;
+    setDragY(Math.max(0, e.clientY - dragRef.current.startY));
+  };
+  const onHandlePointerUp = () => {
+    if (!dragRef.current) return;
+    const dy = dragRef.current.lastY - dragRef.current.startY;
+    dragRef.current = null;
+    if (dy > 80) setBagOpen(false);
+    else setDragY(0);
+  };
 
   return (
     <>
@@ -76,7 +113,22 @@ export function BagDrawer() {
         className={`kv-bag-backdrop ${bagOpen ? 'open' : ''}`}
         onClick={() => setBagOpen(false)}
       >
-        <aside className="kv-bag-drawer" onClick={(e) => e.stopPropagation()} aria-label="Shopping bag">
+        <aside
+          className="kv-bag-drawer"
+          onClick={(e) => e.stopPropagation()}
+          aria-label="Shopping bag"
+          style={dragY ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}
+        >
+          <div
+            className="kv-sheet-handle-wrap kv-bag-handle-wrap"
+            onPointerDown={onHandlePointerDown}
+            onPointerMove={onHandlePointerMove}
+            onPointerUp={onHandlePointerUp}
+            onPointerCancel={onHandlePointerUp}
+            aria-hidden="true"
+          >
+            <span className="kv-sheet-handle" />
+          </div>
           <div className="kv-bag-head">
             <p className="kv-display" style={{ fontSize: 24, margin: 0 }}>Your bag ({bagCount})</p>
             <button type="button" className="kv-bag-close" onClick={() => setBagOpen(false)} aria-label="Close bag">

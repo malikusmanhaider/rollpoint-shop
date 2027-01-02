@@ -7,6 +7,7 @@ import { Check, ChevronRight, MapPin, MessageCircle, ShieldCheck, ShoppingBag, S
 import { useStore } from './StoreContext';
 import { ProductCard, formatPKR } from './ProductCard';
 import { CopyButton } from './CopyButton';
+import { BottomSheet } from './BottomSheet';
 import { getProductDisplayName, getProductFullDescription } from '@/lib/seo';
 import { optimizeImageUrl } from '@/lib/helpers';
 
@@ -75,7 +76,7 @@ export function ProductDetailClient({ product, related = [] }) {
   };
 
   const handleModalAdd = (e) => {
-    if (!selectedVar) {
+    if (variations.length > 0 && !selectedVar) {
       toast(`Please select ${product.variationTitle || 'an option'} first.`, 'error');
       return;
     }
@@ -84,7 +85,7 @@ export function ProductDetailClient({ product, related = [] }) {
   };
 
   const handleModalBuy = (e) => {
-    if (!selectedVar) {
+    if (variations.length > 0 && !selectedVar) {
       toast(`Please select ${product.variationTitle || 'an option'} first.`, 'error');
       return;
     }
@@ -422,112 +423,84 @@ export function ProductDetailClient({ product, related = [] }) {
         )}
       </div>
 
-      {varModalOpen && (
-        <div
-          onClick={() => setVarModalOpen(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 220,
-            background: 'rgba(28, 27, 24, 0.52)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Select option and quantity"
-            style={{
-              width: '100%',
-              maxWidth: 440,
-              background: 'var(--surface)',
-              border: '1px solid var(--line)',
-              borderRadius: 24,
-              padding: 22,
-              boxShadow: '0 24px 60px rgba(0,0,0,0.22)',
-              display: 'grid',
-              gap: 16,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <img
-                src={optimizeImageUrl(selectedVar?.image || images[0], 200)}
-                alt={displayName}
-                style={{ width: 64, height: 64, borderRadius: 14, objectFit: 'cover', background: 'var(--paper)', flexShrink: 0 }}
-              />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>{displayName}</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-                  <span className="kv-mono" style={{ fontWeight: 700, fontSize: 17, color: 'var(--accent)' }}>{formatPKR(activePrice)}</span>
-                  {activeOldPrice ? <s className="kv-mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{formatPKR(activeOldPrice)}</s> : null}
-                </div>
-              </div>
-              <button
-                type="button"
-                className="kv-bag-close"
-                onClick={() => setVarModalOpen(false)}
-                aria-label="Close"
-              >
-                <X style={{ width: 16, height: 16 }} />
-              </button>
-            </div>
-
-            <div>
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 8 }}>
-                {product.variationTitle || 'Select Option'}:{' '}
-                <strong style={{ color: selectedVar ? 'var(--ink)' : '#b45309' }}>
-                  {selectedVar ? selectedVar.name : 'Please choose one'}
-                </strong>
-              </div>
-              <div className="kv-var-pills" style={{ marginTop: 0 }}>
-                {variations.map((v, idx) => (
-                  <button
-                    key={v.name}
-                    type="button"
-                    className={`kv-var-pill ${varIdx === idx ? 'active' : ''}`}
-                    onClick={() => handleSelectVar(idx)}
-                  >
-                    {v.name}
-                  </button>
-                ))}
+      <BottomSheet open={varModalOpen} onClose={() => setVarModalOpen(false)} label="Select option and quantity">
+        <div className="kv-sheet-body kv-var-sheet-body">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <img
+              src={optimizeImageUrl(selectedVar?.image || images[0], 200)}
+              alt={displayName}
+              style={{ width: 64, height: 64, borderRadius: 14, objectFit: 'cover', background: 'var(--paper)', flexShrink: 0 }}
+            />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>{displayName}</div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
+                <span className="kv-mono" style={{ fontWeight: 700, fontSize: 17, color: 'var(--accent)' }}>{formatPKR(activePrice)}</span>
+                {activeOldPrice ? <s className="kv-mono" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{formatPKR(activeOldPrice)}</s> : null}
               </div>
             </div>
+            <button
+              type="button"
+              className="kv-bag-close"
+              onClick={() => setVarModalOpen(false)}
+              aria-label="Close"
+            >
+              <X style={{ width: 16, height: 16 }} />
+            </button>
+          </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 14, background: 'var(--paper)', border: '1px solid var(--line)' }}>
-              <span style={{ fontSize: 13.5, fontWeight: 600 }}>Quantity</span>
-              <div className="kv-qty-pill" style={{ background: 'var(--surface)' }}>
-                <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
-                <span className="kv-mono" style={{ fontWeight: 700, minWidth: 22, textAlign: 'center' }}>{qty}</span>
-                <button type="button" onClick={() => setQty(Math.min(99, qty + 1))} aria-label="Increase quantity">+</button>
-              </div>
+          <div>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 8 }}>
+              {product.variationTitle || 'Select Option'}:{' '}
+              <strong style={{ color: selectedVar ? 'var(--ink)' : '#b45309' }}>
+                {selectedVar ? selectedVar.name : 'Please choose one'}
+              </strong>
             </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <button
-                type="button"
-                className="kv-btn-dark"
-                style={{ justifyContent: 'center' }}
-                onClick={handleModalBuy}
-              >
-                Buy Now
-              </button>
-              <button
-                type="button"
-                className="kv-btn-outline"
-                style={{ justifyContent: 'center' }}
-                onClick={handleModalAdd}
-              >
-                <ShoppingBag style={{ width: 15, height: 15 }} /> Add to Bag
-              </button>
+            <div className="kv-var-pills" style={{ marginTop: 0 }}>
+              {variations.map((v, idx) => (
+                <button
+                  key={v.name}
+                  type="button"
+                  className={`kv-var-pill kv-var-pill-price ${varIdx === idx ? 'active' : ''}`}
+                  onClick={() => handleSelectVar(idx)}
+                  aria-pressed={varIdx === idx}
+                >
+                  {v.image && <img src={optimizeImageUrl(v.image, 120)} alt="" className="kv-var-thumb" loading="lazy" />}
+                  <span>{v.name}</span>
+                  <span className="kv-mono kv-var-pill-amt">{formatPKR(v.price ?? product.price)}</span>
+                </button>
+              ))}
             </div>
           </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 14, background: 'var(--paper)', border: '1px solid var(--line)' }}>
+            <span style={{ fontSize: 13.5, fontWeight: 600 }}>Quantity</span>
+            <div className="kv-qty-pill" style={{ background: 'var(--surface)' }}>
+              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
+              <span className="kv-mono" style={{ fontWeight: 700, minWidth: 22, textAlign: 'center' }}>{qty}</span>
+              <button type="button" onClick={() => setQty(Math.min(99, qty + 1))} aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <button
+              type="button"
+              className="kv-btn-dark"
+              style={{ justifyContent: 'center' }}
+              onClick={handleModalBuy}
+            >
+              Buy Now
+            </button>
+            <button
+              type="button"
+              className="kv-btn-outline"
+              style={{ justifyContent: 'center' }}
+              onClick={handleModalAdd}
+            >
+              <ShoppingBag style={{ width: 15, height: 15 }} /> Add to Bag
+            </button>
+          </div>
         </div>
-      )}
+      </BottomSheet>
 
       {/* Sticky Bottom Floating Bar (Mobile) */}
       <div className="kv-pdp-sticky-bar">
@@ -547,21 +520,18 @@ export function ProductDetailClient({ product, related = [] }) {
             />
           </svg>
         </a>
+        <div className="kv-pdp-sticky-price">
+          <span className="kv-mono">{formatPKR(activePrice)}</span>
+          {activeOldPrice ? <s className="kv-mono">{formatPKR(activeOldPrice)}</s> : null}
+        </div>
         <button
           type="button"
           className="kv-btn-dark kv-pdp-sticky-buy"
           disabled={out}
-          onClick={handleBuyNow}
+          onClick={() => setVarModalOpen(true)}
         >
-          {out ? 'Out of Stock' : 'Buy Now'}
-        </button>
-        <button
-          type="button"
-          className="kv-btn-outline kv-pdp-sticky-bag"
-          disabled={out}
-          onClick={handleAddToBag}
-        >
-          <ShoppingBag style={{ width: 14, height: 14 }} /> Add to Bag
+          <ShoppingBag style={{ width: 14, height: 14 }} />
+          {out ? 'Out of Stock' : 'Add to Bag'}
         </button>
       </div>
     </div>

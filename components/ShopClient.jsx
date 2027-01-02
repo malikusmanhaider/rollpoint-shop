@@ -2,15 +2,57 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useStore } from './StoreContext';
 import { ProductCard } from './ProductCard';
+import { BottomSheet } from './BottomSheet';
+
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'rating', label: 'Top rated' },
+  { value: 'newest', label: 'Newest' },
+];
 
 export function ShopClient({ initialCategory = 'all', initialQuery = '', seoContent = null }) {
   const { categories, products } = useStore();
   const [cat, setCat] = useState(initialCategory);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState('featured');
+  // Mobile Smart Filters bottom sheet: edits a draft, Apply commits, Clear resets.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [draftCat, setDraftCat] = useState(initialCategory);
+  const [draftSort, setDraftSort] = useState('featured');
+  const [draftQuery, setDraftQuery] = useState(initialQuery);
+
+  const openSheet = () => {
+    setDraftCat(cat);
+    setDraftSort(sort);
+    setDraftQuery(query);
+    setSheetOpen(true);
+  };
+  const applySheet = () => {
+    setCat(draftCat);
+    setSort(draftSort);
+    setQuery(draftQuery);
+    setSheetOpen(false);
+  };
+  const clearSheet = () => {
+    setDraftCat('all');
+    setDraftSort('featured');
+    setDraftQuery('');
+  };
+  const draftCount = useMemo(() => {
+    let list = [...products];
+    if (draftCat && draftCat !== 'all') list = list.filter((p) => p.category === draftCat);
+    if (draftQuery.trim()) {
+      const ql = draftQuery.trim().toLowerCase();
+      list = list.filter((p) => `${p.name} ${p.shortDescription} ${p.category}`.toLowerCase().includes(ql));
+    }
+    return list.length;
+  }, [products, draftCat, draftQuery]);
+  const filtersActive = cat !== 'all' || sort !== 'featured' || query.trim() !== '';
 
   const filtered = useMemo(() => {
     let list = [...products];
@@ -87,14 +129,18 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
                 />
               </div>
               <select className="kv-shop-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products">
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Top rated</option>
-                <option value="newest">Newest</option>
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </div>
           </div>
+
+          <button type="button" className="kv-shop-filter-btn" onClick={openSheet}>
+            <SlidersHorizontal style={{ width: 15, height: 15 }} />
+            <span>Filters &amp; Sort</span>
+            {filtersActive && <span className="kv-shop-filter-dot" aria-label="Filters active" />}
+          </button>
         </div>
 
         <div className="kv-prod-grid">
@@ -147,6 +193,75 @@ export function ShopClient({ initialCategory = 'all', initialQuery = '', seoCont
           </section>
         )}
       </div>
+
+      <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} label="Filters and sort">
+        <div className="kv-sheet-head">
+          <p className="kv-display" style={{ fontSize: 22, margin: 0 }}>Filters &amp; Sort</p>
+          <button type="button" className="kv-bag-close" onClick={() => setSheetOpen(false)} aria-label="Close filters">
+            <X style={{ width: 16, height: 16 }} />
+          </button>
+        </div>
+
+        <div className="kv-sheet-body">
+          <div className="search-wrap" style={{ width: '100%' }}>
+            <Search className="search-ico" />
+            <input
+              className="search-input"
+              type="search"
+              value={draftQuery}
+              onChange={(e) => setDraftQuery(e.target.value)}
+              placeholder="Filter products…"
+              aria-label="Filter products"
+            />
+          </div>
+
+          <p className="kv-sheet-label">Category</p>
+          <div className="kv-filter-pills" style={{ marginBottom: 0 }}>
+            <button
+              type="button"
+              className={`kv-filter-pill ${draftCat === 'all' ? 'active' : ''}`}
+              onClick={() => setDraftCat('all')}
+            >
+              All ({products.length})
+            </button>
+            {visibleCategories.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                className={`kv-filter-pill ${draftCat === c.slug ? 'active' : ''}`}
+                onClick={() => setDraftCat(c.slug)}
+              >
+                {c.name} ({c.count})
+              </button>
+            ))}
+          </div>
+
+          <p className="kv-sheet-label">Sort by</p>
+          <div className="kv-sheet-options">
+            {SORT_OPTIONS.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                className={`kv-sheet-option ${draftSort === o.value ? 'active' : ''}`}
+                onClick={() => setDraftSort(o.value)}
+                aria-pressed={draftSort === o.value}
+              >
+                <span>{o.label}</span>
+                <span className="kv-sheet-radio" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="kv-sheet-foot">
+          <button type="button" className="kv-btn-outline" style={{ justifyContent: 'center' }} onClick={clearSheet}>
+            Clear
+          </button>
+          <button type="button" className="kv-btn-dark" style={{ flex: 1, justifyContent: 'center' }} onClick={applySheet}>
+            Show {draftCount} product{draftCount !== 1 ? 's' : ''}
+          </button>
+        </div>
+      </BottomSheet>
     </section>
   );
 }

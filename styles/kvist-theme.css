@@ -4040,3 +4040,341 @@ body.is-admin-route .admin-sidebar-foot .btn {
 .kv-field-error { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: #b3261e; }
 .kv-input-wrap input.kv-input-invalid,
 .kv-input-wrap textarea.kv-input-invalid { border-color: #b3261e; }
+
+/* ============================================================================
+   BOTTOM SHEETS + ANIMATION TIMING RULES (user 2027-01-02)
+   Bottom sheet styles: Clean Sheet (filters/variation), Glass Cart (bag).
+   Timing: dropdowns 150-250ms, exits ~30% faster than entrances,
+   popups scale from 0.95, rows stagger 50ms (capped), ease-in-out
+   everywhere, no bounce on dialogs/menus, reduced-motion respected.
+   ============================================================================ */
+:root {
+  --ease-io: cubic-bezier(0.42, 0, 0.58, 1);
+  --dur-pop: 200ms;
+  --dur-sheet-in: 300ms;
+  --dur-sheet-out: 210ms;
+}
+
+/* --- Generic bottom sheet (mobile) / popup (desktop) --- */
+.kv-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(28, 27, 24, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: kv-backdrop-in var(--dur-pop) var(--ease-io) both;
+}
+.kv-sheet-backdrop.closing {
+  animation: kv-backdrop-out 140ms var(--ease-io) both;
+}
+@keyframes kv-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kv-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+
+.kv-sheet-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -18px 48px rgba(28, 27, 24, 0.24);
+  padding: 6px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  animation: kv-sheet-in var(--dur-sheet-in) var(--ease-io) both;
+  transition: transform var(--dur-sheet-out) var(--ease-io);
+}
+.kv-sheet-backdrop.closing .kv-sheet-panel {
+  animation: kv-sheet-out var(--dur-sheet-out) var(--ease-io) both;
+}
+@keyframes kv-sheet-in {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+@keyframes kv-sheet-out {
+  from { transform: translateY(0); }
+  to { transform: translateY(105%); }
+}
+
+.kv-sheet-handle-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kv-sheet-handle-wrap:active { cursor: grabbing; }
+.kv-sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line-2);
+}
+
+.kv-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 12px;
+}
+.kv-sheet-body {
+  display: grid;
+  gap: 14px;
+}
+.kv-sheet-label {
+  margin: 4px 0 -4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kv-sheet-options {
+  display: grid;
+  gap: 8px;
+}
+.kv-sheet-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 180ms var(--ease-io), border-color 180ms var(--ease-io), color 180ms var(--ease-io);
+}
+.kv-sheet-option.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.kv-sheet-radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  flex-shrink: 0;
+  transition: border-color 180ms var(--ease-io), box-shadow 180ms var(--ease-io);
+}
+.kv-sheet-option.active .kv-sheet-radio {
+  border-color: var(--surface);
+  box-shadow: inset 0 0 0 3.5px var(--ink);
+  background: var(--surface);
+}
+.kv-sheet-foot {
+  display: flex;
+  gap: 10px;
+  padding-top: 16px;
+}
+.kv-var-sheet-body { padding-top: 8px; }
+.kv-var-pill-price .kv-var-pill-amt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.kv-var-pill-price.active .kv-var-pill-amt { color: var(--surface); }
+
+/* Desktop: sheet becomes a centered popup scaling in from 0.95 (rule 4) */
+@media (min-width: 761px) {
+  .kv-sheet-backdrop { align-items: center; padding: 16px; }
+  .kv-sheet-panel {
+    max-width: 460px;
+    border-bottom: 1px solid var(--line);
+    border-radius: 24px;
+    padding-bottom: 22px;
+    animation: kv-pop-in var(--dur-pop) var(--ease-io) both;
+  }
+  .kv-sheet-backdrop.closing .kv-sheet-panel {
+    animation: kv-pop-out 140ms var(--ease-io) both;
+  }
+  .kv-sheet-handle-wrap { display: none; }
+}
+@keyframes kv-pop-in {
+  from { opacity: 0; transform: scale(0.95) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes kv-pop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.97); }
+}
+
+/* --- Bag: desktop right drawer stays; mobile becomes Glass Cart bottom sheet --- */
+.kv-bag-backdrop {
+  transition: opacity var(--dur-sheet-out) var(--ease-io);
+}
+.kv-bag-backdrop.open {
+  transition: opacity var(--dur-pop) var(--ease-io);
+}
+.kv-bag-drawer {
+  transition: transform var(--dur-sheet-out) var(--ease-io);
+}
+.kv-bag-backdrop.open .kv-bag-drawer {
+  transition: transform var(--dur-sheet-in) var(--ease-io);
+}
+.kv-bag-handle-wrap { display: none; }
+@media (max-width: 760px) {
+  .kv-bag-backdrop { align-items: flex-end; }
+  .kv-bag-drawer {
+    max-width: none;
+    height: auto;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    background: rgba(251, 250, 247, 0.94);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: 0 -18px 48px rgba(28, 27, 24, 0.26);
+    transform: translateY(105%);
+  }
+  .kv-bag-backdrop.open .kv-bag-drawer { transform: translateY(0); }
+  .kv-bag-handle-wrap { display: flex; padding-bottom: 0; }
+  .kv-bag-head { padding-top: 8px; }
+  .kv-bag-body { min-height: 0; }
+  .kv-bag-foot { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+}
+/* Bag rows settle in one by one after the container (rules 1 + 7) */
+.kv-bag-backdrop.open .kv-bag-item {
+  animation: kv-row-in 280ms var(--ease-io) both;
+}
+.kv-bag-backdrop.open .kv-bag-item:nth-child(1) { animation-delay: 60ms; }
+.kv-bag-backdrop.open .kv-bag-item:nth-child(2) { animation-delay: 110ms; }
+.kv-bag-backdrop.open .kv-bag-item:nth-child(3) { animation-delay: 160ms; }
+.kv-bag-backdrop.open .kv-bag-item:nth-child(4) { animation-delay: 210ms; }
+.kv-bag-backdrop.open .kv-bag-item:nth-child(n+5) { animation-delay: 260ms; }
+
+/* --- Shop: mobile Filters & Sort button; desktop chips/select unchanged --- */
+.kv-shop-filter-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms var(--ease-io), border-color 180ms var(--ease-io);
+}
+.kv-shop-filter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (max-width: 760px) {
+  .kv-shop-controls { display: none; }
+  .kv-shop-filter-btn { display: inline-flex; }
+}
+
+/* --- Product sticky bar: price + Add to Bag (tap opens variation sheet) --- */
+.kv-pdp-sticky-price {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  padding-left: 4px;
+  flex-shrink: 0;
+}
+.kv-pdp-sticky-price > span {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.kv-pdp-sticky-price > s {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kv-pdp-sticky-bar {
+  transition: transform var(--dur-pop) var(--ease-io), opacity var(--dur-pop) var(--ease-io);
+}
+
+/* --- Dropdowns & search suggestions: 200ms pop from 0.95, no bounce --- */
+.suggest,
+.kv-cat-drop-menu {
+  transform-origin: top center;
+  animation: kv-pop-in var(--dur-pop) var(--ease-io) both;
+}
+.kv-search-overlay {
+  transition: opacity var(--dur-pop) var(--ease-io);
+}
+.kv-search-overlay.open .kv-search-overlay-inner {
+  animation: kv-sheet-in var(--dur-sheet-in) var(--ease-io) both;
+}
+@media (min-width: 761px) {
+  .kv-search-overlay.open .kv-search-overlay-inner { animation: none; }
+}
+.kv-search-overlay.open .kv-search-res-item {
+  animation: kv-row-in 280ms var(--ease-io) both;
+}
+.kv-search-overlay.open .kv-search-res-item:nth-child(1) { animation-delay: 40ms; }
+.kv-search-overlay.open .kv-search-res-item:nth-child(2) { animation-delay: 90ms; }
+.kv-search-overlay.open .kv-search-res-item:nth-child(3) { animation-delay: 140ms; }
+.kv-search-overlay.open .kv-search-res-item:nth-child(4) { animation-delay: 190ms; }
+.kv-search-overlay.open .kv-search-res-item:nth-child(n+5) { animation-delay: 240ms; }
+
+/* --- Product rows stagger 50ms apart, capped (rule 1) --- */
+@keyframes kv-row-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.kv-prod-grid > .p-card {
+  animation: kv-row-in 320ms var(--ease-io) both;
+}
+.kv-prod-grid > .p-card:nth-child(2) { animation-delay: 50ms; }
+.kv-prod-grid > .p-card:nth-child(3) { animation-delay: 100ms; }
+.kv-prod-grid > .p-card:nth-child(4) { animation-delay: 150ms; }
+.kv-prod-grid > .p-card:nth-child(5) { animation-delay: 200ms; }
+.kv-prod-grid > .p-card:nth-child(6) { animation-delay: 250ms; }
+.kv-prod-grid > .p-card:nth-child(7) { animation-delay: 300ms; }
+.kv-prod-grid > .p-card:nth-child(n+8) { animation-delay: 350ms; }
+
+/* --- Ease-in-out on everyday controls; no linear, no bounce (rules 9 + 10) --- */
+.kv-btn-dark,
+.kv-btn-outline,
+.kv-filter-pill,
+.kv-var-pill,
+.kv-bag-pill,
+.kv-wa-pill,
+.kv-cat-drop-btn,
+.kv-cat-drop-item,
+.kv-float-wa,
+.kv-float-top {
+  transition-timing-function: var(--ease-io);
+}
+.kv-filter-pill,
+.kv-var-pill {
+  transition: background 180ms var(--ease-io), color 180ms var(--ease-io), border-color 180ms var(--ease-io), transform 180ms var(--ease-io);
+}
+.kv-filter-pill:active,
+.kv-var-pill:active,
+.kv-sheet-option:active {
+  transform: scale(0.97);
+}
+
+/* --- Reduced motion: honour the device setting --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

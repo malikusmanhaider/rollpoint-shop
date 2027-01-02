@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react';
@@ -17,12 +17,47 @@ export function Header() {
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const searchWrapRef = useRef(null);
 
   useEffect(() => {
     setOverlayOpen(false);
     setDrawerOpen(false);
     setCatOpen(false);
+    setSuggestOpen(false);
   }, [pathname]);
+
+  // Desktop search suggestions: close on Escape or a click outside the search box.
+  useEffect(() => {
+    if (!suggestOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setSuggestOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSuggestOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [suggestOpen]);
+
+  // Mobile menu drawer + full-screen search: Escape closes.
+  useEffect(() => {
+    if (!drawerOpen && !overlayOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        setOverlayOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawerOpen, overlayOpen]);
 
   const brandName = (settings?.websiteName && !/rolls\s*point/i.test(settings.websiteName)) ? settings.websiteName : 'QARVAN';
   const brandLogo = '/logo/01-icon-dark.svg';
@@ -78,26 +113,35 @@ export function Header() {
             </div>
           </nav>
 
-          <div className="search-wrap kv-search-center" id="search-desktop">
+          <div className="search-wrap kv-search-center" id="search-desktop" ref={searchWrapRef}>
             <Search className="search-ico" />
             <input
               className="search-input"
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setSuggestOpen(true)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSuggestOpen(true);
+              }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && query.trim()) {
+                if (e.key === 'Escape') {
+                  setSuggestOpen(false);
+                  e.currentTarget.blur();
+                } else if (e.key === 'Enter' && query.trim()) {
                   router.push(`/search?q=${encodeURIComponent(query.trim())}`);
                   setQuery('');
+                  setSuggestOpen(false);
                 }
               }}
               placeholder="Search products…"
               aria-label="Search products"
+              aria-expanded={suggestOpen && desktopMatches.length > 0}
             />
-            {desktopMatches.length > 0 && (
+            {suggestOpen && desktopMatches.length > 0 && (
               <div className="suggest">
                 {desktopMatches.map((p) => (
-                  <Link key={p.id} href={`/product/${p.slug}`} onClick={() => setQuery('')}>
+                  <Link key={p.id} href={`/product/${p.slug}`} onClick={() => { setQuery(''); setSuggestOpen(false); }}>
                     <img src={optimizeImageUrl((p.images && p.images[0]) || 'https://picsum.photos/60/60', 120)} alt={p.name} loading="lazy" />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 600 }}>{p.name}</div>
